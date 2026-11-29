@@ -2,41 +2,111 @@
 
 Roteiro: problema → hipótese de valor → jornada principal → critérios comprovados → segurança → qualidade → custo → defensibilidade.
 
-Cena: trabalhador, documento, semáforo e portaria — incluindo reutilizar documento válido em outro contrato.
+Cena central: **um trabalhador que já está no contrato 1 entra no contrato 2 sem reenviar documento válido, fica verde e passa pela portaria.**
 
-> **Demonstração no Checkpoint 3 ([ADR 0011, D5](../arquitetura/adr/0011-divergencias-caderno.md)):** conforme combinado com o tutor e registrado na ADR 0011, a demonstração ponta a ponta das jornadas ocorre localmente com `docker compose up`, sendo o deploy em nuvem entrega complementar. No CP3, o frontend está configurado para publicação no Firebase Hosting (`habilita-eb7ca`), enquanto a publicação da API em nuvem ficou registrada como débito técnico porque o Render e o Hugging Face Spaces exigiram cartão de crédito/plano pago (vedado pela Regra de Ouro do [Plano Custo Zero — ADR 0010](../arquitetura/adr/0010-plano-custo-zero.md)).
+> **Situação no Checkpoint 4 (29/11/2026):** as jornadas J1 a J3 estão entregues e homologadas na API (ver [Homologação da PO — CP4](../testes/homologacao-po-cp4.md)). No frontend, a fila de aprovação (J3) está pronta e a tela de trabalhadores (J2) mostra a lista com semáforo; a tela de contratos (J1) e o cadastro, a alocação e o upload (J2) ainda estão pendentes. A API continua rodando localmente com `docker compose`, porque os provedores gratuitos exigiram cartão ([ADR 0010](../arquitetura/adr/0010-plano-custo-zero.md), [ADR 0011, D5](../arquitetura/adr/0011-divergencias-caderno.md)).
 
 | Evidência | Link |
 |---|---|
-| Produção | Frontend no Firebase Hosting (`https://habilita-eb7ca.web.app` — publicado após merge do workflow `deploy-web.yml`); API pública pendente (débito técnico do CP3 — ver [Operação](../operacao/index.md#1-estado-operacional-no-checkpoint-3)) |
-| CI | [GitHub Actions — Workflow `CI` (`projeto-habilita/Habilita`)](https://github.com/projeto-habilita/Habilita/actions/workflows/ci.yml) e [Workflow `docs` (`projeto-habilita/habilita-docs`)](https://github.com/projeto-habilita/habilita-docs/actions/workflows/docs.yml) |
-| Testes e cobertura | [Estratégia de testes](../testes/estrategia.md) e [Matriz de rastreabilidade](../testes/matriz.md) |
-| Lighthouse | *(pendente para o CP4 / Demo Day)* |
-| Custos | [FinOps — Acompanhamento por gate](../finops/index.md) e [Registro de gasto — CP2 e CP3 (US$ 0,00)](../finops/gasto.md) |
+| Produção (frontend) | [https://habilita-eb7ca.web.app](https://habilita-eb7ca.web.app) — Firebase Hosting, publicado pelo workflow `deploy-web.yml` |
+| API | Local, com `docker compose up` (publicação em nuvem pendente: ver [Operação](../operacao/index.md)) |
+| CI | [Workflow `CI` (`projeto-habilita/Habilita`)](https://github.com/projeto-habilita/Habilita/actions/workflows/ci.yml) e [Workflow `docs` (`projeto-habilita/habilita-docs`)](https://github.com/projeto-habilita/habilita-docs/actions/workflows/docs.yml) |
+| Testes e cobertura | [Estratégia de testes](../testes/estrategia.md), [Matriz de rastreabilidade](../testes/matriz.md) e [Homologação da PO — CP4](../testes/homologacao-po-cp4.md) |
+| Métrica de reuso medida | **2 de 3 exigências (67%)** atendidas sem reenvio; semáforo verde em **5 min 42 s** ([Homologação da PO — CP4, §2](../testes/homologacao-po-cp4.md#2-metrica-de-defensibilidade-reuso)) |
+| Lighthouse | *(pendente: Frontend)* |
+| Custos | [FinOps](../finops/index.md) e [Registro de gasto](../finops/gasto.md) — US$ 0,00 acumulado |
 | Rollback | [Runbook de Operação — Procedimento de Rollback](../operacao/index.md#4-procedimento-de-rollback) |
 
-## Roteiro da demo
+## Preparação (antes de cada ensaio e no dia)
 
-Passos executados no ambiente de demonstração com os usuários do seed do tenant `tnt_alfa` (papéis `admin_contratante`, `analista_sst`, `terceirizada` e `porteiro`, conforme a [ADR 0002](../arquitetura/adr/0002-tenant-autorizacao.md)), sem dados reais:
+1. Subir o ambiente: `docker compose up -d --build`.
+2. Carregar o seed **com a data do dia**: `docker compose --profile seed run --rm seed --hoje <AAAA-MM-DD>` (no Demo Day, `--hoje 2026-12-05`). Sem isso, o seed usa 20/10/2026 e documentos que deveriam estar "a vencer" aparecem vencidos.
+3. Chamar `GET /readyz` uma vez depois que a API subir. É o contorno do bug crítico [Habilita#135](https://github.com/projeto-habilita/Habilita/issues/135): sem ele, o login retorna 401 até alguém acessar o Firestore. O passo deixa de ser necessário quando a correção entrar.
+4. Conferir `/healthz` e `/readyz` e abrir o frontend em [https://habilita-eb7ca.web.app](https://habilita-eb7ca.web.app).
+5. Separar um PDF acima de 5 MB para a cena do upload recusado.
+6. Ter o vídeo de backup gravado. **Nenhum deploy no dia.**
 
-1. **Login da contratante — J1 (`admin_contratante` do seed, `tnt_alfa`):** entrar com o usuário administrador da contratante do seed, selecionar a terceirizada cadastrada (`ter_alfa_1`) e os tipos de documento (`ASO` e `NR-35`).
-2. **Criação do contrato e da matriz — J1 (`admin_contratante`):** criar um contrato vigente vinculando a terceirizada e salvar a matriz de exigências com `ASO` e `NR-35` (H01).
-3. **Cadastro e alocação do trabalhador — J2 (`terceirizada` do seed, `ter_alfa_1`):** entrar com o usuário da terceirizada do seed, cadastrar um trabalhador com CPF fictício válido e vinculá-lo ao contrato criado (H02, H10).
-4. **Teste de erro no upload (> 5 MB) — J2 (`terceirizada`):** tentar enviar um arquivo com mais de 5 MB para o trabalhador; o sistema recusa o envio (HTTP 413) e exibe na tela a mensagem `"Envie um PDF ou JPG de até 5 MB"` (H02.CA6, H02.CA11).
-5. **Envio de documentos válidos — J2 (`terceirizada`):** enviar os arquivos PDF de `ASO` e `NR-35` (até 5 MB, com marca de documento fictício) informando a data de validade `validoAte`; ambos entram na fila com status `PENDENTE` (H02.CA5).
-6. **Rejeição com motivo obrigatório — J3 (`analista_sst`):** entrar como analista de SST, abrir a fila de pendentes, rejeitar o `NR-35` informando um motivo de 10 a 500 caracteres (H03) e verificar que o trabalhador permanece com semáforo **vermelho** no contrato.
-7. **Reenvio e aprovação — J2 e J3 (`terceirizada` → `analista_sst`):** consultar o motivo da rejeição como terceirizada, enviar novo `NR-35` válido (H14) e, como analista de SST, aprovar o `ASO` e o novo `NR-35` confirmando `validoAte` (H13); o semáforo do trabalhador no contrato passa para **verde** (ou **amarelo**, se vencer em até 30 dias).
-8. **Consulta na portaria e visualização do semáforo (`analista_sst` e `porteiro` do seed):** conferir no painel do analista de SST o semáforo atualizado do trabalhador no contrato (H16) e, com o usuário `porteiro` do seed, consultar o CPF fictício na portaria (H04), recebendo o resultado `LIBERADO` (ou `BLOQUEADO` antes da aprovação total) e registrando o acesso (H18).
+## Roteiro da apresentação (15 min)
 
-## Roteiro do gate do CP3 (15/11)
+Baseado na seção 11 do *Documento único de melhoria do produto* (tutor, 28/10/2026). São cinco blocos em 14 minutos, com 1 minuto de folga.
 
-No CP3 a demonstração roda localmente, pela API, como combinado com o tutor (exceção D5 da [ADR 0011](../arquitetura/adr/0011-divergencias-caderno.md)). As telas de J1 a J3 entram na S7. A API ainda não tem hospedagem: o Render exigiu cartão, o que o Plano Custo Zero proíbe, e a equipe vai escolher um host gratuito sem cartão até o CP4.
+| # | Bloco | Tempo | Quem fala ou opera |
+|---|---|---|---|
+| 1 | Abertura: a dor com número real | 2 min | Letícia (PO) |
+| 2 | Mercado e o espaço do Habilita | 2 min | Letícia (PO) |
+| 3 | Demo ao vivo: J1 a J5 e isolamento | 6 min | Arthur opera, Gustavo narra, Cauã no cronômetro |
+| 4 | Engenharia, segurança e custo | 2 min | Samuel (TL) e Pedro Oliveira (DevOps) |
+| 5 | Diferenciais, visão e fechamento | 2 min | Letícia (PO) |
 
-0. **Preparação:** rodar `docker compose up`, carregar o seed e conferir `/healthz` e `/readyz`. Quando a API tiver hospedagem, o aquecimento antes da demo segue o que o host escolhido exigir (a registrar na ADR 0011, I8).
-1. Abrir o Swagger em `/docs` e autenticar com um usuário de cada papel do seed: `admin_contratante`, `analista_sst`, `terceirizada` e `porteiro`.
-2. Executar os passos 1 a 8 do roteiro acima pelas rotas da API, incluindo o caso de erro do passo 4 (upload acima de 5 MB recusado com 413).
-3. Mostrar o isolamento: o `admin_contratante` de outro tenant tenta abrir o contrato pelo ID e recebe 404.
-4. Mostrar o preview do frontend: abrir um PR com uma mudança de texto e acessar o link de preview gerado. Depende do workflow de deploy do frontend (PR #51 do repositório de código, ainda aberto).
+### Bloco 1 · Abertura (2 min)
+
+- **Fala:** "Conversamos com `[N]` profissionais da área. Hoje, o controle de documentos de terceirizados é feito em planilha e pastas, e o vencimento costuma ser descoberto só em auditoria, denúncia ou processo."
+- **Base real até 29/11:** 1 entrevista real (E03, advogada trabalhista, relato indireto): controle em planilha é "muito comum", vencimento sem ninguém perceber "acontece sempre", e na portaria leva de 3 a 4 dias até o supervisor saber de uma pendência ([Entrevistas](../produto/estrategia/entrevistas.md)).
+- **Pendente:** o baseline `[X dias]` para liberar um terceirizado num contrato novo depende da 2ª entrevista (PO-10).
+- **Não fazer:** apresentar as personas E1 e E2 como entrevistas.
+
+### Bloco 2 · Mercado (2 min)
+
+- **Fala:** "O mercado existe: a wehandle, líder brasileira, captou R$ 36 milhões em 2025. Mas os líderes vendem para empresas grandes; o ISNetworld cobra US$ 50 mil por ano do contratante. Quem tem de 50 a 500 terceirizados ainda vive de planilha. É para ele que construímos o Habilita."
+- **Contraste:** a prestadora usa de graça e reaproveita o que já enviou; a validação é por regra no envio, e não por equipe de analistas.
+- **Fontes:** Documento único §1, §9.1 e §9.2.
+
+### Bloco 3 · Demo ao vivo (6 min)
+
+| Cena | O que mostrar | Situação em 29/11 |
+|---|---|---|
+| **3.1 J1** (1 min) | O gestor cria o contrato 2 e define a matriz (ASO, NR-35 e NR-10) | ✅ API · ❌ tela (FE-05) |
+| **3.2 J2 e reuso** (1 min 30 s) | A terceirizada aloca no contrato 2 um trabalhador que já está no contrato 1: só o NR-10 aparece pendente. Envia o NR-10. Tenta um PDF de 6 MB e recebe a recusa com mensagem clara | ✅ API (reuso 2/3, 413) · 🟡 tela (sem alocação e upload) |
+| **3.3 J3, a cena da métrica** (1 min) | O analista aprova; o trabalhador fica verde sem nenhum reenvio. Parar o cronômetro | ✅ API (verde em 5 min 42 s) · 🟡 tela (fila pronta, falta validar com a API) |
+| **3.4 J4** (1 min) | Rodar o job com um documento do seed que vence amanhã: semáforo amarelo e alerta | ⏳ depende do PR #118 |
+| **3.5 J5** (1 min) | O porteiro consulta dois CPFs no celular: um LIBERADO e um BLOQUEADO, sem nenhum dado de documento | ⏳ sem implementação em 29/11 |
+| **3.6 Isolamento** (30 s) | O gestor do tenant Beta tenta abrir dado do Alfa e recebe 404 | ✅ API |
+
+- **Fala da cena 3.3:** "Verde em `[Y minutos]`, sem nenhum reenvio de documento válido. Duas de três exigências atendidas por reuso."
+- **Semáforo:** sempre com cor, ícone e texto, nunca só cor.
+- **Se J4 ou J5 não entrarem até o congelamento:** a cena correspondente sai da demo ao vivo e vira "próximo passo" no Bloco 5, com o registro em [Backlog](../backlog/index.md). As cenas 3.1 a 3.3 e 3.6 continuam, pela tela se as telas estiverem prontas, ou pela API como no CP3.
+
+### Bloco 4 · Engenharia, segurança e custo (2 min)
+
+- Pipeline verde, com testes de isolamento e cobertura (98% no domínio no laudo do CP4).
+- Rollback ao vivo, já ensaiado (runbook com data e tempo).
+- Custo do ciclo: **US$ 0,00** contra o teto de US$ 50 (Plano Custo Zero).
+- **Honestidade conta ponto:** contar o atalho de autenticação encontrado no CP2 e como foi corrigido, e o bug de inicialização do Firebase encontrado na homologação do CP4 ([Habilita#135](https://github.com/projeto-habilita/Habilita/issues/135)).
+- LGPD: CPF só como hash e máscara; o ASO é dado de saúde e a portaria nunca o vê.
+
+### Bloco 5 · Fechamento (2 min)
+
+- **Posicionamento:** "Os líderes cobram da prestadora e validam com gente. Nós deixamos a prestadora de graça, validamos por regra no envio e fazemos o documento valer em todo contrato."
+- **Modelo de negócio:** SaaS por trabalhador ativo por mês, em faixas; a prestadora não paga. Faixa de preço: `[pendente das entrevistas]`.
+- **Próximo passo (visão, não MVP):** a carteira da prestadora, com acesso concedido por consentimento a cada contratante.
+- **Pedido:** um piloto com 1 contratante e 2 prestadoras por 4 semanas.
+
+## Rascunho do pitch (CP4)
+
+Versão de trabalho para a S9. Os campos entre colchetes só podem ser preenchidos com dados reais.
+
+| Parte | Conteúdo | Evidência |
+|---|---|---|
+| **Problema** | Contratantes médios controlam documentos de SST de terceirizados em planilha e pastas; o vencimento passa despercebido e só aparece em auditoria, denúncia ou processo | E03 (1 entrevista real, relato indireto). Baseline `[X dias]` pendente (PO-10) |
+| **Solução** | Semáforo de conformidade por trabalhador e contrato, alertas de vencimento e consulta na portaria | Jornadas J1 a J3 homologadas; J4 e J5 conforme o [Backlog](../backlog/index.md) |
+| **Evidência das entrevistas** | HP1 a HP3 parcialmente validadas; **HP5 parcialmente refutada**: na E03, quem decide a compra é o financeiro, com influência do jurídico e da segurança do trabalho, e não só a gestão de SST | [Síntese das hipóteses](../produto/estrategia/entrevistas.md) |
+| **Demo** | Reuso entre dois contratos, semáforo e isolamento | Bloco 3 |
+| **Monetização** | Por trabalhador ativo por mês, em faixas; prestadora grátis | Faixa `[pendente]` |
+| **Defensibilidade** | O documento vale em todo contrato do cliente: **2 de 3 exigências (67%) atendidas sem reenvio** e verde em **5 min 42 s** na homologação local | [Homologação da PO — CP4](../testes/homologacao-po-cp4.md) |
+| **Custo** | US$ 0,00 no ciclo, contra teto de US$ 50 | [Registro de gasto](../finops/gasto.md) |
+
+## O que não dizer nem mostrar
+
+- Números de marketing de concorrentes ("até 60%", "95% menos tempo").
+- Personas sintéticas como se fossem entrevistas.
+- Qualquer dado de documento na tela da portaria.
+- OCR, IA ou compartilhamento entre contratantes como funcionalidade pronta.
+- Que o Habilita libera ou bloqueia sozinho: ele apoia a decisão; o analista aprova e o porteiro registra.
+- Deploy no dia da apresentação.
+
+## Roteiro do gate do CP3 (15/11) — histórico
+
+No CP3 a demonstração rodou localmente, pela API, como combinado com o tutor (exceção D5 da [ADR 0011](../arquitetura/adr/0011-divergencias-caderno.md)): preparação com `docker compose up` e seed, autenticação com um usuário de cada papel, execução das jornadas pelas rotas da API (incluindo o upload acima de 5 MB recusado com 413) e isolamento entre tenants com 404.
 
 ## Histórico de versões
 
@@ -47,4 +117,4 @@ No CP3 a demonstração roda localmente, pela API, como combinado com o tutor (e
 | 1.2 | 15/11/2026 | @Lelafeta | Inclusão do roteiro do gate do CP3 pela API, com passo 0 de preparação e aquecimento do Render. |
 | 1.3 | 16/11/2026 | @Lelafeta | Feedback do Checkpoint 3: papéis alinhados à ADR 0002 (`admin_contratante` e `analista_sst`), Render retirado do passo 0 e passo de preview do frontend. |
 | 1.4 | 15/11/2026 | @pedrolmelo | Preenchimento dos links verificáveis no Checkpoint 3 (CI, testes, custos US$ 0,00 e runbook de rollback) e nota sobre a demonstração local (ADR 0011, D5) e o débito técnico da API pública. |
-
+| 1.5 | 29/11/2026 | @Lelafeta | Checkpoint 4: roteiro do Demo Day em 5 blocos (15 min), situação de cada cena em 29/11, preparação com seed datado e contorno da Habilita#135, link do preview, métrica de reuso medida (2/3, 5 min 42 s) e rascunho do pitch. Roteiro do CP3 mantido como histórico. |
