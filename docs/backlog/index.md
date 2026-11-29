@@ -57,12 +57,15 @@ Itens fora do MVP, com o motivo. Detalhes em [Histórias de Usuário e Backlog](
 | 04/11/2026 | H11.CA1 com 60 s e H12.CA3 sem fixar o código do armazenamento; H04.CA1 sem contratos na resposta da portaria; seção Won't em /docs/backlog; retenção de 90 dias contados de quando o arquivo deixa de ser necessário; upload mantido em 5 MB (5.000.000 bytes) e só PDF/JPG, com os 10 MB da carta da cliente para depois do MVP; entrevistas reais adiadas para a Sprint 3, com E1 e E2 como hipótese; prioridade em J1 a J3 | Feedback do Checkpoint 2 e revisão do Tech Lead |
 | 15/11/2026 | Riscos do Plano Custo Zero registrados (seção abaixo); telas de J1 a J3 como Must na S7; preview em PR registrado como exceção ao Caderno | Gate do CP3 e congelamento de escopo de 16/11 |
 | 16/11/2026 | Riscos reconciliados com a ADR 0011: o Render saiu (exigiu cartão) e a API está sem hospedagem; exceção de preview reescrita (o backend não tem preview no Plano Custo Zero e o preview do frontend vem do PR #51 do código); prazo das telas de J1 a J3 escrito na tabela de riscos | Feedback do Checkpoint 3, itens 6 e 7 |
+| 29/11/2026 | **Congelamento do CP4.** Nenhuma história Must foi movida para Won't. J1 a J3 homologadas na API pela PO ([Homologação da PO — CP4](../testes/homologacao-po-cp4.md)); J4 (job de vencimentos, Habilita#118) e J5 (portaria, H04 e H18, Habilita#137) entregues em PR na data do gate. No frontend, entraram login, lista de trabalhadores com semáforo, fila de aprovação, semáforo acessível e permissões por papel (Habilita#130 a #134); continuam pendentes a tela de contratos e matriz (J1, Habilita#70) e o cadastro, a alocação e o upload na J2, como Must atrasadas, com conclusão na S9 sujeita ao tutor. Bug crítico encontrado na homologação (Habilita#135, login após a API subir) com correção em Habilita#136 | Guia do CP4 (escopo congelado em 29/11) e homologação da PO |
+| 29/11/2026 | **PO-09, prazo de guarda.** Conferido na NR-7 oficial (MTE, atualizada 2022): item 7.6.1.1, prontuário médico mantido pelo empregador por no mínimo 20 anos após o desligamento (Anexo V: 40 anos para cancerígenos; até os 75 anos do trabalhador, com mínimo de 30, para radiação ionizante); item 7.5.19, sem prazo de guarda para cópias do ASO. Não há fonte oficial para "15 anos" | [NR-7, gov.br](https://www.gov.br/trabalho-e-emprego/pt-br/acesso-a-informacao/participacao-social/conselhos-e-orgaos-colegiados/comissao-tripartite-partitaria-permanente/normas-regulamentadora/normas-regulamentadoras-vigentes/nr-07-atualizada-2022-1.pdf) |
+| 29/11/2026 | **PO-17, retenção.** [AGUARDANDO O TUTOR] Retenção mantida em 90 dias após o fim da necessidade para as cópias guardadas pelo Habilita: os 20 anos da NR-7 são do prontuário do empregador, e a norma não define prazo para cópias do ASO; minimização da LGPD. Validação jurídica antes de qualquer piloto | Tutor (29/11) e NR-7 |
 
 ## Riscos registrados em 15/11/2026 (revistos em 16/11/2026)
 
 | Risco | Impacto | Mitigação |
 |---|---|---|
-| Telas de J1 a J3 ainda não existem no frontend | Alto: sem demo pela interface no CP4 e no Demo Day; o reuso de documento só aparece no Swagger | Must na S7. Prazo: login e telas de J1 a J3 ligadas à API até 24/11/2026 (feedback do CP3). Ordem: fila de aprovação e semáforo antes do acabamento; se faltar tempo, a J2 com tela vem primeiro |
+| Telas de J1 a J3 incompletas no frontend (revisto em 29/11: J2 lista e J3 fila entregues; faltam J1 e cadastro/alocação/upload da J2) | Alto: sem demo pela interface no CP4 e no Demo Day; o reuso de documento só aparece no Swagger | Must na S7. Prazo: login e telas de J1 a J3 ligadas à API até 24/11/2026 (feedback do CP3). Ordem: fila de aprovação e semáforo antes do acabamento; se faltar tempo, a J2 com tela vem primeiro |
 | API sem hospedagem: o Render exigiu cartão, o que a regra de ouro nº 1 do Plano Custo Zero proíbe | Alto: sem URL pública da API, o CP4 e o Demo Day dependem da demo local | Escolher um host gratuito sem cartão, registrar em ADR e atualizar a ADR 0011 (I8) até 29/11/2026; demo local ensaiada como plano B |
 | O backend não tem preview em PR no Plano Custo Zero | Médio: item do Caderno atendido só no frontend | Exceção ao Caderno registrada; o preview do frontend vem do workflow do PR #51 do código, ainda aberto |
 | Cota diária do Firestore (Spark) estourar em ensaios | Alto: API fora do ar até a cota zerar | Ensaios e testes de carga no emulador |
@@ -70,7 +73,7 @@ Itens fora do MVP, com o motivo. Detalhes em [Histórias de Usuário e Backlog](
 | Supabase gratuito sem backup | Médio: documentos da demo perdidos | Script de seed que recria os dados |
 | Cron do GitHub Actions atrasar ou falhar | Médio: semáforo desatualizado | `workflow_dispatch` para rodar o recálculo à mão |
 | Contas dos serviços com uma só pessoa | Alto: ninguém consegue reiniciar ou fazer rollback | Convidar uma segunda pessoa em cada serviço |
-| Retenção de 90 dias contra guarda para prova judicial (entrevista E03) | A confirmar | Verificar a base legal antes do CP4 |
+| Retenção de 90 dias contra guarda para prova judicial (entrevista E03) | Médio | Base legal verificada em 29/11 (NR-7, ver Revisões do backlog); validação jurídica antes de qualquer piloto |
 
 ## Histórico de versões
 
@@ -83,3 +86,4 @@ Itens fora do MVP, com o motivo. Detalhes em [Histórias de Usuário e Backlog](
 | 1.4 | 04/11/2026 | @Lelafeta | Registro da revisão do backlog de 04/11/2026 após o Checkpoint 2 e a revisão do Tech Lead. |
 | 1.5 | 15/11/2026 | @Lelafeta | Revisão de 15/11/2026 e registro dos riscos do Plano Custo Zero e do gate do CP3. |
 | 1.6 | 16/11/2026 | @Lelafeta | Revisão de 16/11/2026 após o feedback do Checkpoint 3: riscos do Render reconciliados com a ADR 0011, exceção de preview reescrita e prazo das telas de J1 a J3. |
+| 1.7 | 29/11/2026 | @Lelafeta | Revisão do congelamento do CP4: situação das jornadas J1 a J5, base legal do prazo de guarda (PO-09), decisão de retenção (PO-17) e riscos atualizados. |
