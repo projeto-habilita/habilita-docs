@@ -446,9 +446,10 @@ paths:
       operationId: enviarDocumento
       summary: Enviar documento (upload)
       description: |
-        H02. Multipart. Arquivo **PDF ou JPG com até 5 MB (5.000.000 bytes)**, validado pela
-        assinatura de bytes (ADR 0006). Imagens são comprimidas no navegador antes do envio
-        (máx. 2000 px, JPEG 0,8); a API valida de novo e gera a miniatura dos JPG.
+        H02. Multipart. Arquivo **PDF ou JPG com até 4,4 MB (4.400.000 bytes)** (margem para o
+        teto de 4,5 MB da Vercel Hobby), validado pela assinatura de bytes (ADR 0006). Imagens são
+        comprimidas no navegador antes do envio (máx. 2000 px, JPEG 0,8); a API valida de novo e
+        gera a miniatura dos JPG.
       x-papeis: [terceirizada, admin_contratante]
       requestBody:
         required: true
@@ -461,7 +462,7 @@ paths:
                 arquivo:
                   type: string
                   contentMediaType: application/octet-stream
-                  description: PDF ou JPG, até 5.000.000 bytes
+                  description: PDF ou JPG, até 4.400.000 bytes (4,4 MB)
                 tipoDocumentoId: { $ref: '#/components/schemas/Id' }
                 validoAte:
                   type: string
@@ -1118,7 +1119,7 @@ components:
           description: Metadados apenas; o caminho interno não é exposto
           properties:
             contentType: { type: string, enum: [application/pdf, image/jpeg] }
-            tamanhoBytes: { type: integer, minimum: 1, maximum: 5000000 }
+            tamanhoBytes: { type: integer, minimum: 1, maximum: 4400000 }
             temMiniatura: { type: boolean, description: 'true para JPG; PDF não tem miniatura no MVP (ADR 0006 §3.3)' }
             expurgoPrevistoEm:
               type: [string, 'null']
@@ -1251,7 +1252,7 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }
     ArquivoGrande:
-      description: 'Arquivo maior que 5 MB (5.000.000 bytes). Mensagem: "O arquivo passou de 5 MB. Tire a foto de novo ou reduza o PDF".'
+      description: 'Arquivo maior que 4,4 MB (4.400.000 bytes). Mensagem: "O arquivo passou de 4,4 MB. Tire a foto de novo ou reduza o PDF".'
       content:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problema' }

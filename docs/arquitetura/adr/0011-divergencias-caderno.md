@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Status | **Proposto** (aprovar em PR com o Tech Lead e mais um integrante) |
-| Data | 26/10/2026 · revisado em 22/11/2026 |
+| Data | 26/10/2026 · revisado em 30/11/2026 |
 | Decisores | Tech Lead, PO |
 | Consultados | Tutor e monitor (perguntas abertas na seção 4) |
 | Relacionados | ADR 0002, ADR 0003, ADR 0006, ADR 0007, ADR 0008, [ADR 0010](0010-plano-custo-zero.md) (Plano Custo Zero), [Modelo de dados](../dados.md), feedback do Checkpoint 1 (itens 3 e 7) |
@@ -30,6 +30,7 @@ Adotamos a opção 2. **Toda divergência ou interpretação nova entra nesta ta
 | D3 | Miniaturas | "miniaturas" | Miniatura **só para JPG**; PDF mostra ícone | Renderizar PDF exige biblioteca nativa na imagem da API (tamanho, cold start, superfície de ataque) | [ADR 0006](0006-armazenamento-de-documentos.md) §3.3 |
 | D4 | Infraestrutura em nuvem | Cloud Run, Cloud Storage, Cloud Scheduler, Workload Identity, Secret Manager, Cloud Monitoring | Supabase Storage, GitHub Actions, chave em variável protegida, UptimeRobot. **API pública: sem host definido.** O Render (previsto na ADR 0010) e o Hugging Face Spaces exigiram cartão e não foram ativados; o host gratuito sem cartão será escolhido e registrado em ADR até o CP4. Até lá, a API roda local | Sem voucher do GCP e sem cartão; plano definido pelo monitor. As 6 exceções ficam listadas e justificadas na ADR 0010; a troca do Render fica na ADR do host | [ADR 0010](0010-plano-custo-zero.md) §6, [Operação](../../operacao/index.md) |
 | D5 | Demonstração do CP3 | Usuário externo acessa, autentica e executa uma jornada sem depender da máquina de desenvolvimento | Apresentação local com `docker compose up` e o roteiro de 8 passos; o deploy é entrega secundária | Combinado com o tutor, para o deploy não consumir mais tempo que as jornadas. Combinado por escrito no feedback do CP2 (03/11/2026, seção "Para todos") e confirmado no feedback do CP3 v2 (16/11/2026, seção "Respostas do Pedro", item 1) | [Demo](../../demo/index.md) |
+| D6 | Limite de upload pela API | PDF/JPG até 5 MB (5.000.000 bytes) | **4,4 MB (4.400.000 bytes)** (4.400.000 aceito; 4.400.001 → 413) | O plano **Vercel Hobby** limita o corpo da requisição a 4,5 MB; 4,4 MB preserva margem segura para cabeçalhos `multipart/form-data` e mantém o Plano Custo Zero (US$ 0,00) sem assinar o plano Pro | [ADR 0006](0006-armazenamento-de-documentos.md) §3.1, [ADR 0010](0010-plano-custo-zero.md) |
 
 ### 3.2 Interpretações (o Caderno não fixa o detalhe; adotamos a leitura mais segura)
 
@@ -91,3 +92,4 @@ Quando o tutor responder, a resposta é registrada aqui e a divergência é fech
 | 1.1 | 03/11/2026 | @osamuelleite | Renumerada de 0010 para 0011 (a 0010 é o Plano Custo Zero). D4 (infraestrutura Custo Zero); I2 com expurgo pelo job; I5 a I8 (upload pela API, deny-all no Supabase, rota do job, região); Q-T1 decidida; Q-T5 e Q-T6. |
 | 1.2 | 05/11/2026 | @osamuelleite | D5 (demonstração do CP3 local, combinada com o tutor); Q-T5 respondida (aprovação do monitor em 14/10/2026). |
 | 1.3 | 22/11/2026 | @osamuelleite | D5 fechada com a origem do combinado (feedbacks do CP2 e do CP3 v2, informada pela PO); D4 e I8 sem o Render, que não foi ativado por exigir cartão (host a definir em ADR até o CP4), alinhados ao runbook. |
+| 1.4 | 30/11/2026 | @Gustavormq | D6: redução do limite máximo de upload de 5 MB (5.000.000 bytes) para 4,4 MB (4.400.000 bytes) para respeitar o teto de 4,5 MB da Vercel Hobby (margem multipart) sem custo (Plano Custo Zero). |
