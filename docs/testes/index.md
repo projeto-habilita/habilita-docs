@@ -7,7 +7,7 @@ Seção de garantia de qualidade, estratégia de testes, rastreabilidade de requ
 - **[Estratégia de testes](estrategia.md):** riscos priorizados, níveis de teste, tabelas EP/BVA (`T-VAL-*`, `T-SEM-*`, `T-UPL-*`, `T-REJ-*`, `T-CPF-*`, `T-ACE-*`, `T-RL-*`, `T-J1..J3-*`), matriz de autorização e severidade de defeitos.
 - **[Matriz de rastreabilidade](matriz.md):** cobertura **100% dos 78 critérios de aceite Must** (`H01..H05`, `H07..H16`, `H18..H20`, `H23`), ligando cada critério às suítes, categorias, resultados reais, relatórios e CI.
 - **[Relatórios de testes e qualidade](relatorios/index.md):**
-  - **[CP4 — Laudo de QA (`8823272`)](relatorio-8823272.md)** e **[Relatório Consolidado v1](relatorios/relatorio-v1.md)** (5 categorias, homologação E2E 4 perfis, catálogo `BUG-001`..`BUG-014` e artefatos XML/JSON).
+  - **[CP4 — Laudo de QA (`8823272`)](relatorio-8823272.md)** e **[Relatório Consolidado v1](relatorios/relatorio-v1.md)** (5 categorias, homologação E2E 4 perfis, catálogo `BUG-001`..`BUG-015` e artefatos XML/JSON).
   - **[CP1 — Checklist de QA e Isolamento Multi-tenant](relatorios/cp1-checklist-qa.md)**.
 
 ## Histórico de versões

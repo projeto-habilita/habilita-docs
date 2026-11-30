@@ -49,9 +49,9 @@
 
 ---
 
-## 3. Catálogo de Defeitos (`BUG-001`..`BUG-014`) e Triagem (`[PO-15]`)
+## 3. Catálogo de Defeitos (`BUG-001`..`BUG-015`) e Triagem (`[PO-15]`)
 
-Classificação de severidade conforme [Estratégia de Testes §11](../estrategia.md#11-severidade-de-defeitos): **0 Críticos abertos**, **1 Alto aberto** (`BUG-010` / `#119`), **4 Médios abertos** (`#116`, `#120`–`#122`), **1 Baixo aberto** (`#123`) e **8 Resolvidos** (`BUG-001`..`BUG-008` em `b7da8bf`/`b8fef43` e `#118`/`#136`).
+Classificação de severidade conforme [Estratégia de Testes §11](../estrategia.md#11-severidade-de-defeitos): **0 Críticos abertos** (`BUG-015` / `#135` já resolvido no `#136`), **1 Alto aberto** (`BUG-010` / `#119`), **4 Médios abertos** (`#116`, `#120`–`#122`), **1 Baixo aberto** (`#123`) e **9 Resolvidos** (`BUG-001`..`BUG-008` e `BUG-015` em `b7da8bf`/`b8fef43` e `#136`/`#118`).
 
 | ID | Severidade | Componente / Jornada | Descrição / Passos / Esperado vs Obtido | Regressão / Evidência | Status |
 |---|---|---|---|---|---|
@@ -69,6 +69,7 @@ Classificação de severidade conforme [Estratégia de Testes §11](../estrategi
 | `BUG-012` | **Média** | `trabalhadores/rotas.py:289` · Contrato J3 | `GET /documentos` usa query param `statusRevisao` em vez de `status` do `openapi.yaml` | `test_contrato_get_documentos_filtra_por_query_param_status` (`xfail`) | 🔴 **Aberto (`#121`)** |
 | `BUG-013` | **Média** | `trabalhadores/repositorio.py` · Carga (`RNF04`) | `p95` leitura `1.507,45 ms` (`> 800 ms`) com 20 VUs por `.stream()` sem `.limit()` sob `cpus: 0.5` | [k6-resumo-cp4.json](k6-resumo-cp4.json) | 🔴 **Aberto (`#122`)** |
 | `BUG-014` | **Baixa** | `trabalhadores/repositorio.py` · J3 (`H12.CA1`, `H12.CA3`) | Fila ordena por `id` em vez de `enviadoEm`; fallback em memória usa 15 min (Supabase usa `<= 300 s`) | `test_h03_ca1_analista_revisa_fila_e_gera_url_download` | 🔴 **Aberto (`#123`)** |
+| `BUG-015` | **Crítica** | `comum/auth.py` · Transversal (`H07`) | Após o boot da API, `extrair_usuario` chamava `verify_id_token` antes de inicializar o Firebase Admin (`401 "The default Firebase app does not exist"` até acessar `/readyz`/Firestore; [homologação A1](../homologacao-po-cp4.md#3-achados)) | `test_issue_135_extrair_usuario_inicializa_firebase_admin_antes_de_validar_token` | ✅ **Resolvido (`#135` via `#136`)** |
 
 ---
 
@@ -87,3 +88,4 @@ Classificação de severidade conforme [Estratégia de Testes §11](../estrategi
 |---|---|---|---|
 | 1.0 | 26/11/2026 | @CauaRVeloso | Consolidação v1 do Checkpoint 4 com métricas das 5 categorias, homologação E2E `[QA-05]`, catálogo `BUG-001`..`BUG-014` (`[PO-15]`) e artefatos exportados (`[QA-10]`). |
 | 1.1 | 29/11/2026 | @CauaRVeloso | Sincronização pós-rebase sobre `origin/main` (`d9c8938` / `8823272`), atualização dos bugs resolvidos em `#118`/`#136`, vínculo `#119`–`#123`, troca para **Render** e referência às telas Web (`#130`–`#134`). |
+| 1.2 | 29/11/2026 | @CauaRVeloso | Inclusão do `BUG-015` (Crítica — achado A1 da [homologação da PO](../homologacao-po-cp4.md#3-achados) / `#135`, já resolvido no `#136`) no catálogo e contagens (`9` resolvidos, `6` abertos). |

@@ -12,7 +12,7 @@ Relatórios de validação, qualidade e conformidade do Habilita organizados por
 
 ## Relatórios Disponíveis
 
-- **[Checkpoint 4 — Relatório Consolidado v1](relatorio-v1.md)** e **[Laudo de Execução (`8823272`)](../relatorio-8823272.md)**: evidência sobre `test/hab-cp4-suites-qa` (`8823272787069873dbca5e042d1a256917d47166`, rebased em `origin/main` @ `d9c8938`), com **398 passed / 51 xfailed (`strict=True`) / 0 failed / 0 skipped**, **92,66%** de cobertura no domínio (**97,95%** no núcleo `cadastros`/`trabalhadores`/`porta`), **93,83%** global, homologação E2E via API nos 4 perfis (**38/38**), carga `k6` (`20 VUs × 60 s`) e catálogo `BUG-001`..`BUG-014` (`[PO-15]`).
+- **[Checkpoint 4 — Relatório Consolidado v1](relatorio-v1.md)** e **[Laudo de Execução (`8823272`)](../relatorio-8823272.md)**: evidência sobre `test/hab-cp4-suites-qa` (`8823272787069873dbca5e042d1a256917d47166`, rebased em `origin/main` @ `d9c8938`), com **398 passed / 51 xfailed (`strict=True`) / 0 failed / 0 skipped**, **92,66%** de cobertura no domínio (**97,95%** no núcleo `cadastros`/`trabalhadores`/`porta`), **93,83%** global, homologação E2E via API nos 4 perfis (**38/38**), carga `k6` (`20 VUs × 60 s`) e catálogo `BUG-001`..`BUG-015` (`[PO-15]`).
 - **[Checkpoint 1 — Checklist de QA e Testes de Isolamento Multi-tenant](cp1-checklist-qa.md)**: evidência dos testes `T-ISO-01` a `T-ISO-10` da história `H19` e conformidade arquitetural.
 
 ## Artefatos Exportados (`[QA-10]`)

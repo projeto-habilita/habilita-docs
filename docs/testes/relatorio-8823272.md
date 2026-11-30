@@ -20,7 +20,7 @@ A execução da suíte consolidada do Checkpoint 4 no commit `8823272` (sobre `o
 
 Em Docker Compose completo (API + Firebase Auth/Firestore Emulators + Supabase Storage local, sessão de 26/11 sobre a base `b8fef43`), a homologação E2E via API nos 4 perfis canônicos (`[QA-05]`) aprovou **38/38 verificações** sem falhas, e o teste de carga `k6` (`20 VUs × 60 s`) processou **2.509 requisições com 0,00% de erro**, aprovando o `p95` de escrita (**1.063,27 ms** `<= 1.500 ms`), mas identificando **violação do `p95` de leitura** (**1.507,45 ms** `> 800 ms`) devido a consultas `.stream()` sem `.limit()` sob container limitado a `0.5` CPU (`BUG-013` / `#122`).
 
-Para a triagem `[PO-15]` (#28), após o merge de `#118` e `#136` na `main` (`d9c8938`), restam **0 defeitos de severidade Crítica abertos**, **1 defeito de severidade Alta aberto** (`BUG-010` / `#119` — divergência RBAC `analista_sst`), **4 Médios abertos** (`#116`, `#120`, `#121`, `#122`) e **1 Baixo aberto** (`#123`), além de **8 defeitos já resolvidos** (`BUG-001`..`BUG-008`). O escopo dependente de terceiros consiste na validação E2E das telas Web recentemente mescladas (`PRs #130`–`#134`), nas 5 operações restantes da API (`/contratos/{contratoId}/conformidade`, `/painel/contratos`, `/liberacoes/consultas` `#137`, `/acessos` `#137` e `/auditoria`) e na URL pública da API no **Render** (`#142` / `[QA-08]`).
+Para a triagem `[PO-15]` (#28), após o merge de `#118` e `#136` na `main` (`d9c8938`), restam **0 defeitos de severidade Crítica abertos** (`BUG-015` / `#135` já corrigido em `#136`), **1 defeito de severidade Alta aberto** (`BUG-010` / `#119` — divergência RBAC `analista_sst`), **4 Médios abertos** (`#116`, `#120`, `#121`, `#122`) e **1 Baixo aberto** (`#123`), além de **9 defeitos já resolvidos** (`BUG-001`..`BUG-008` e `BUG-015`). O escopo dependente de terceiros consiste na validação E2E das telas Web recentemente mescladas (`PRs #130`–`#134`), nas 5 operações restantes da API (`/contratos/{contratoId}/conformidade`, `/painel/contratos`, `/liberacoes/consultas` `#137`, `/acessos` `#137` e `/auditoria`) e na URL pública da API no **Render** (`#142` / `[QA-08]`).
 
 ---
 
@@ -143,7 +143,7 @@ Executada em Docker Compose completo via `apps/api/tests/carga/executar_homologa
 
 ---
 
-## 4. Catálogo Padronizado de Defeitos (`BUG-001`..`BUG-014`) e Triagem (`[PO-15]` #28)
+## 4. Catálogo Padronizado de Defeitos (`BUG-001`..`BUG-015`) e Triagem (`[PO-15]` #28)
 
 Severidades classificadas conforme [Estratégia de Testes §11](estrategia.md#11-severidade-de-defeitos): **Crítica** (bloqueia merge/deploy), **Alta** (corrigir na sprint corrente), **Média** (priorizar no backlog), **Baixa** (backlog).
 
@@ -151,13 +151,13 @@ Severidades classificadas conforme [Estratégia de Testes §11](estrategia.md#11
 
 | Severidade | Resolvidos | Abertos | Bloqueia Demo Day / Deploy? |
 |---|---:|---:|---|
-| **Crítica** | 0 | **0** | Não há defeito crítico aberto (isolamento multi-tenant, upload privado e CPF protegidos) |
+| **Crítica** | 1 | **0** | Não há defeito crítico aberto (`BUG-015` / `#135` já corrigido em `#136`; isolamento multi-tenant, upload privado e CPF protegidos) |
 | **Alta** | 5 | **1** | Restou apenas divergência RBAC `analista_sst` (`BUG-010` / `#119`); `#112` e `#113` já resolvidos em `#118` |
 | **Média** | 3 | **4** | `#114` já resolvido (`#118`/`#136`). Abertos: `#116` (keep-alive), `#120`/`#121` (contrato) e `#122` (`p95` leitura `k6`) |
 | **Baixa** | 0 | **1** | Backlog: ordenação fila por `id` / fallback memória 15 min (`BUG-014` / `#123`) |
-| **Total** | **8** | **6** | **14 registros catalogados (`BUG-001`..`BUG-014`)** |
+| **Total** | **9** | **6** | **15 registros catalogados (`BUG-001`..`BUG-015`)** |
 
-### 4.2 Tabela Consolidada (`BUG-001`..`BUG-014`)
+### 4.2 Tabela Consolidada (`BUG-001`..`BUG-015`)
 
 | ID | Severidade | Componente / Jornada | Resumo | Status | Issue / Commit / Regressão |
 |---|---|---|---|---|---|
@@ -175,8 +175,9 @@ Severidades classificadas conforme [Estratégia de Testes §11](estrategia.md#11
 | `BUG-012` | **Média** | `trabalhadores/rotas.py` · Contrato J3 | `GET /documentos` usa query param `statusRevisao` em vez de `status` (`openapi.yaml`) | 🔴 **Aberto** | Issue `#121` · `test_contrato_get_documentos_filtra_por_query_param_status` (`xfail`) |
 | `BUG-013` | **Média** | `trabalhadores/repositorio.py` · Desempenho (`RNF04`) | `p95` leitura em `k6` atingiu `1.507,45 ms` (`> 800 ms`) por `.stream()` sem `.limit()` sob `cpus: 0.5` | 🔴 **Aberto** | Issue `#122` · evidência `k6-resumo-cp4.json` (0% erros HTTP; escrita OK `1.063,27 ms`) |
 | `BUG-014` | **Baixa** | `trabalhadores/repositorio.py` · J3 (`H12.CA1`, `H12.CA3`) | Fila ordena por `id` em vez de `enviadoEm`; fallback local em memória assina por 15 min (Supabase usa `<= 300 s`) | 🔴 **Aberto** | Issue `#123` · evidência `test_h03_ca1_analista_revisa_fila_e_gera_url_download` |
+| `BUG-015` | **Crítica** | `comum/auth.py` · Transversal (`H07`) | Após o boot da API, `extrair_usuario` validava o token antes de o Firebase Admin ser inicializado pelo primeiro acesso ao Firestore (`401 "The default Firebase app does not exist"` até chamar `/readyz`; [homologação A1](homologacao-po-cp4.md#3-achados)) | ✅ **Resolvido** | Fechada `#135` via `#136` (`e18d669`) · `test_issue_135_extrair_usuario_inicializa_firebase_admin_antes_de_validar_token` passando |
 
-### 4.3 Detalhamento Técnico dos Defeitos (`BUG-001`..`BUG-014`)
+### 4.3 Detalhamento Técnico dos Defeitos (`BUG-001`..`BUG-015`)
 
 - **`BUG-001` [Alta · Resolvido (`b8fef43`)]:** Em `cadastros/repositorio.py` (J1), `criar_contrato` persistia `vigente=True` mesmo com `dataFim < hoje`. Regressão: `test_h01_ca3_contrato_com_data_fim_no_passado_nao_fica_vigente` (aprovado).
 - **`BUG-002` [Média · Resolvido (`b8fef43`)]:** Em `cadastros/repositorio.py` (J1), `POST /terceirizadas` com mesmo CNPJ no mesmo tenant criava registro duplicado (`201`) em vez de `409`. Regressão: `test_h08_ca3_cnpj_duplicado_no_mesmo_tenant_retorna_409` (aprovado).
@@ -192,6 +193,7 @@ Severidades classificadas conforme [Estratégia de Testes §11](estrategia.md#11
 - **`BUG-012` [Média · Aberto (`#121`)]:** Em `src/habilita/trabalhadores/rotas.py:289`, `GET /documentos` declara query param `statusRevisao` em vez de `status` definido no `openapi.yaml`. Regressão: `test_contrato_get_documentos_filtra_por_query_param_status` (`xfail strict=True`).
 - **`BUG-013` [Média · Aberto (`#122`)]:** Sob 20 VUs × 60 s no Compose (`cpus: 0.5`), `GET /documentos` e `GET /trabalhadores/{id}` usam `.stream()` sem `.limit()` no Firestore, elevando `p95` de leitura para `1.507,45 ms` (`> 800 ms`, `k6` exit code 99).
 - **`BUG-014` [Baixa · Aberto (`#123`)]:** Fila de pendentes ordena em memória por `id` e não por `enviadoEm` (`H12.CA1`), e o adapter local em memória gera URL simulada de 15 min enquanto `SupabaseArmazenamento` respeita `<= 300 s` (`H12.CA3`).
+- **`BUG-015` [Crítica · Resolvido (`#135` via `#136` / `e18d669`)]:** Na inicialização da API antes do primeiro acesso ao Firestore (`comum/firestore.py`), `extrair_usuario` (`comum/auth.py`) chamava `auth.verify_id_token` sem inicializar o Firebase Admin, retornando HTTP `401` (`"The default Firebase app does not exist"`) para qualquer token válido até que `GET /readyz` fosse chamado (achado A1 em [homologacao-po-cp4.md](homologacao-po-cp4.md#3-achados)). Corrigido em `#136` invocando `obter_firebase_app()` antes da verificação do token; regressão ativa e passando em `test_issue_135_extrair_usuario_inicializa_firebase_admin_antes_de_validar_token`.
 
 ---
 
@@ -217,3 +219,4 @@ Severidades classificadas conforme [Estratégia de Testes §11](estrategia.md#11
 |---|---|---|---|
 | 1.0 | 26/11/2026 | @CauaRVeloso | Laudo inicial do Checkpoint 4 sobre `test/hab-cp4-suites-qa`, cobrindo as 5 categorias, homologação E2E `[QA-05]`, catálogo `BUG-001`..`BUG-014` (`[PO-15]`) e artefatos (`[QA-10]`). |
 | 1.1 | 29/11/2026 | @CauaRVeloso | Sincronização pós-rebase sobre `origin/main` (`d9c8938` / `8823272`), atualização de `BUG-006`–`BUG-008` como resolvidos após `#118`/`#136`, vínculo `#119`–`#123`, troca para **Render** (ADR 0010) e referência correta às telas Web (`#130`–`#134`). |
+| 1.2 | 29/11/2026 | @CauaRVeloso | Registro do `BUG-015` (Crítica — achado A1 da [homologação da PO](homologacao-po-cp4.md#3-achados) / issue `#135`, já resolvido no `#136`) no catálogo e contagens (`9` resolvidos, `6` abertos). |
