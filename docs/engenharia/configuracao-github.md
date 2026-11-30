@@ -11,6 +11,9 @@ Esta página documenta **toda configuração manual** feita no GitHub, para que 
 !!! warning "Estado em 03/11/2026 (conferido pelo DevOps em [Como contribuir](contribuir.md), DO-07)"
     A transferência para a organização (seção 2) já foi feita e a `main` dos dois repositórios está protegida por **ruleset** (Settings → Rules → Rulesets → `main`), sem bypass. **Ainda falta**, para cumprir a regra da equipe: **2 aprovações** nos dois repositórios (hoje 1 no código e 0 nos docs), *Dismiss stale approvals*, *Require branches to be up to date*, *Require conversation resolution*, merge **só por squash** e *Automatically delete head branches*. Quem é admin aplica as mesmas opções da seção 4 dentro do ruleset e atualiza os prints em `docs/engenharia/evidencias/`.
 
+!!! note "Revisão de Code Owners (30/11/2026)"
+    A opção **Require review from Code Owners** foi **desligada** nos dois repositórios para melhorar o fluxo de trabalho. Segundo o Tech Lead, a mudança está alinhada com a PO e o tutor. O arquivo `CODEOWNERS` continua no repositório como indicação de quem é dono de cada área. Onde esta página ou [Como contribuir](contribuir.md) citam a revisão do dono como obrigatória, vale esta nota.
+
 ## 1. Onde ficam os repositórios
 
 | Repositório | Conteúdo | Check obrigatório |
@@ -90,3 +93,4 @@ Site publicado: <https://projeto-habilita.github.io/habilita-docs/>
 |---|---|---|---|
 | 1.0 | 26/10/2026 | @osamuelleite | Versão inicial: transferência para a org, ajustes de merge e proteção da `main` com 2 aprovações (planilha TL-01, TL-02 e TL-15; feedback do CP1, itens 2 e 10). |
 | 1.1 | 03/11/2026 | @osamuelleite | Estado atual da proteção (ruleset) e o que falta ativar; transferência marcada como feita. |
+| 1.2 | 30/11/2026 | @osamuelleite | Revisão de Code Owners desligada, por decisão alinhada com a PO e o tutor. |
