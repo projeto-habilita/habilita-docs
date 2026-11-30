@@ -2,23 +2,23 @@
 
 | Campo | Valor |
 |---|---|
-| Status | Ativo (Checkpoint 3 — versão Plano Custo Zero) |
+| Status | Ativo (Checkpoint 4 — versão Plano Custo Zero) |
 | Responsável | @pedrolmelo (DevOps) e @osamuelleite (Tech Lead) |
-| Última atualização | 15/11/2026 |
-| Relacionados | [ADR 0003](../arquitetura/adr/0003-ci-cd.md), [ADR 0007](../arquitetura/adr/0007-recalculo-idempotente.md), [ADR 0010](../arquitetura/adr/0010-plano-custo-zero.md), [FinOps](../finops/index.md), [Cotas gratuitas](../finops/cotas-gratuitas.md) |
+| Última atualização | 30/11/2026 |
+| Relacionados | [ADR 0003](../arquitetura/adr/0003-ci-cd.md), [ADR 0007](../arquitetura/adr/0007-recalculo-idempotente.md), [ADR 0010](../arquitetura/adr/0010-plano-custo-zero.md), [ADR 0013](../arquitetura/adr/0013-host-da-api-vercel-hobby.md), [FinOps](../finops/index.md), [Cotas gratuitas](../finops/cotas-gratuitas.md) |
 
-## 1. Estado operacional no Checkpoint 3
+## 1. Estado operacional
 
-Este runbook descreve apenas os procedimentos operacionais que **existem de fato** no repositório até o Checkpoint 3 (15/11/2026) e sinaliza explicitamente o que permanece **pendente** para o Checkpoint 4.
+Este runbook descreve apenas os procedimentos operacionais que **existem de fato** e sinaliza o que permanece **pendente**. As linhas da API foram revistas em 30/11/2026; as demais refletem o estado do Checkpoint 3 (15/11/2026).
 
-| Componente | Estado no CP3 | Onde roda / URL |
+| Componente | Estado | Onde roda / URL |
 |---|---|---|
 | **Frontend (SPA React + Vite)** | **Ativo** (workflow `.github/workflows/deploy-web.yml` e `firebase.json`) | Firebase Hosting (plano Spark, projeto `habilita-eb7ca`): `https://habilita-eb7ca.web.app` e `https://habilita-eb7ca.firebaseapp.com`, além de canais de preview por PR (`expires: 7d`) |
 | **Banco de dados e Autenticação** | **Ativo** | Cloud Firestore (`us-central1`, regras `deny-all`) e Firebase Authentication no projeto `habilita-eb7ca` (plano Spark) |
 | **Armazenamento de documentos** | **Ativo** (bucket criado em nuvem; emulador/serviço local no Compose) | Supabase Storage (plano Free, 1 GB, bucket privado sem políticas para `anon`/`authenticated`) |
 | **Job diário de recálculo** | **Parcial** (workflow `.github/workflows/job-diario.yml` criado; depende da rota no backend e de URL pública da API) | GitHub Actions (`cron: "0 6 * * *"` = 03:00 BRT e `workflow_dispatch`) |
 | **Monitoramento externo** | **Ativo** (conta Free 50 criada; monitor no Hosting após primeiro deploy da `main`) | UptimeRobot (intervalo de 5 minutos, alerta por e-mail) |
-| **API FastAPI em nuvem** | **Pendente (débito técnico do CP3)** | Demonstração oficial executada localmente via `docker compose up` ([ADR 0011, D5](../arquitetura/adr/0011-divergencias-caderno.md)). O Render (mesmo no plano Free) e o Hugging Face Spaces (Docker) exigiram cartão de crédito/plano pago, vedado pela [ADR 0010](../arquitetura/adr/0010-plano-custo-zero.md); o host gratuito sem cartão será escolhido e registrado em ADR até o CP4 ([ADR 0011, D4](../arquitetura/adr/0011-divergencias-caderno.md)) |
+| **API FastAPI em nuvem** | **Pendente de publicação**: o primeiro deploy, em 30/11/2026, parou na trava de `APP_ENV` ([execução](https://github.com/projeto-habilita/Habilita/actions/runs/46510907918)) | **Vercel Hobby** ([ADR 0013](../arquitetura/adr/0013-host-da-api-vercel-hobby.md)). Endereço previsto: `https://makers-habilita-api.vercel.app` (variável `API_URL`), que respondia 404 em 30/11/2026. Até a publicação, a demonstração usa `docker compose up` ([ADR 0011, D5](../arquitetura/adr/0011-divergencias-caderno.md)) |
 
 ---
 
@@ -32,7 +32,7 @@ Este runbook descreve apenas os procedimentos operacionais que **existem de fato
     curl -sS -f http://127.0.0.1:8000/healthz
     ```
 - **`GET /readyz` (verificação de prontidão — *readiness*):**
-  - **Estado:** implementado inicialmente como stub no PR #32 (`{"status": "ok"}`); **pendente** a verificação real de conectividade com o Firestore (timeout curto retornando `200 OK` ou `503 Service Unavailable`) e a publicação da API em URL pública.
+  - **Estado:** implementado na `main`: faz uma consulta curta ao Firestore e responde `200` ou `503`. Fora do ambiente local, a falta do cliente do Firestore também responde `503`. **Pendente:** conferir na URL pública.
 
 ---
 
@@ -68,9 +68,22 @@ O workflow `.github/workflows/deploy-web.yml` publica uma nova versão no canal 
 2. Abrir Pull Request para a `main`, aguardar o check obrigatório `ci-ok` e as 2 aprovações.
 3. Após o squash merge na `main`, a conclusão do workflow `CI` acionará automaticamente o job `live` do `deploy-web.yml`, republicando a versão revertida.
 
-### 4.2 Rollback da API em nuvem (pendente)
+### 4.2 Rollback da API na Vercel (pendente de ensaio)
 
-- **Estado:** pendente de publicação da API em provedor gratuito sem exigência de cartão. No planejamento da [ADR 0010 §3.5](../arquitetura/adr/0010-plano-custo-zero.md), o rollback da API é realizado pelo histórico dos últimos deploys no painel do provedor ou via `git revert` na `main`.
+- **Estado:** a API ainda não foi publicada e o rollback **não foi ensaiado** (tarefa `DO-12`).
+- **Limite do plano:** no Hobby, o rollback volta **apenas ao deploy de produção imediatamente anterior** ([documentação da Vercel](https://vercel.com/docs/deployments/rollback-production-deployment)).
+- **Opção A, pelo painel:** abrir o projeto na Vercel, usar o *Instant Rollback* no deploy de produção e conferir `/healthz` e `/readyz`.
+- **Opção B, pelo Git:** `git revert` do commit com defeito, PR para a `main`, `ci-ok` e aprovações. Depois do merge, o CI verde aciona o deploy da API.
+- **Atenção:** depois de um rollback pelo painel, confira na documentação da Vercel se a promoção automática dos próximos deploys precisa ser reativada.
+
+### 4.3 Publicação da API
+
+1. O workflow `deploy-api.yml` roda depois do CI verde de um push na `main` do próprio repositório, ou por disparo manual (`workflow_dispatch`). Rode manualmente **só a partir da `main`**.
+2. Ele para se faltar `VERCEL_TOKEN`, `VERCEL_ORG_ID` ou `VERCEL_PROJECT_ID`, ou se `APP_ENV` não for `prod`.
+3. Depois do deploy, conferir à mão (o smoke automático é a tarefa `DO-09`): `/healthz` e `/readyz` em 200, rota protegida sem token em 401 e CORS só para os domínios do Hosting.
+4. Os logs de execução do Hobby ficam disponíveis por 1 hora: investigue uma falha logo.
+
+**Falha `APP_ENV ... (encontrado: '[SENSITIVE]')`:** a variável foi marcada como *Sensitive* na Vercel, e o `vercel pull` não devolve o valor. No painel do projeto, apague `APP_ENV`, crie-a de novo com o valor `prod`, **sem** marcar *Sensitive*, no ambiente de produção, e rode o workflow outra vez. Não remova a trava do workflow.
 
 ---
 
@@ -87,12 +100,13 @@ O workflow `.github/workflows/job-diario.yml` agenda a execução diária para `
    - **`dataReferencia` (opcional):** informar uma data no formato `YYYY-MM-DD` (ex.: `2026-11-15`) ou deixar em branco para usar a data atual em `America/Sao_Paulo`.
 4. Clicar em **Run workflow** e acompanhar o log do job `recalculo-vencimentos`.
 
-### Comportamento atual (CP3)
+### Comportamento do workflow
 
-- **Enquanto a variável `API_URL` não estiver configurada (débito técnico da API pública):**
+- **Se a variável `API_URL` não estiver configurada:**
   - Nas execuções agendadas (`schedule`), o workflow emite `::notice::API pública não configurada, job ignorado: débito do CP3` e encerra com código `0` (evitando falsos alertas de falha).
   - Nas execuções manuais (`workflow_dispatch`), o workflow falha cedo com `::error::` em português explicando que a variável `API_URL` precisa ser configurada.
-- **Quando `API_URL` e a rota `POST /internal/jobs/recalculo-vencimentos` estiverem ativas:**
+- **Com `API_URL` configurada** (situação atual): enquanto a API não for publicada, é esperado que a chamada falhe.
+- **Com a API publicada:**
   - O workflow envia `POST <API_URL>/internal/jobs/recalculo-vencimentos` com cabeçalho `Authorization: Bearer <JOB_TOKEN>` (sem nunca imprimir o segredo no log) e `curl --fail --retry 3 --max-time 120`.
 
 ---
@@ -104,9 +118,19 @@ Nenhum segredo fica no código ou no histórico do Git (verificado pelo Gitleaks
 | Segredo / Variável | Onde fica guardado | Como rotacionar |
 |---|---|---|
 | **`FIREBASE_SERVICE_ACCOUNT`** | GitHub Secrets (`projeto-habilita/Habilita`) | 1. No Console do IAM/Firebase (`habilita-eb7ca`), localizar a conta de serviço `github-hosting-deploy` (papéis restritos ao deploy).<br>2. Gerar uma nova chave JSON e excluir imediatamente a chave anterior.<br>3. Atualizar o secret `FIREBASE_SERVICE_ACCOUNT` em *Settings → Secrets and variables → Actions* no GitHub e apagar o arquivo JSON local. |
-| **`JOB_TOKEN`** | GitHub Secrets (e variável da API quando publicada) | 1. Gerar um novo valor aleatório criptográfico de pelo menos 32 bytes (`openssl rand -hex 32`).<br>2. Atualizar o secret `JOB_TOKEN` no GitHub Actions e na variável de ambiente correspondente da API. |
-| **`CPF_HMAC_KEY`** | Ambiente da API (`.env` local / variável de produção) | ⚠️ **Atenção:** trocar a chave HMAC invalida a busca pelos hashes de CPF já gravados no Firestore. Em caso de comprometimento em produção, rotacionar a chave e reprocessar os cadastros de trabalhadores do tenant. |
-| **`SUPABASE_SERVICE_KEY`** | Ambiente da API (nunca exposta ao navegador nem ao GitHub) | 1. No painel do Supabase (*Project Settings → API*), regenerar a `service_role` secret key.<br>2. Atualizar a variável `SUPABASE_SERVICE_KEY` no ambiente da API. |
+| **`JOB_TOKEN`** | GitHub Secrets e variável do projeto na Vercel | 1. Gerar um novo valor aleatório de pelo menos 32 bytes (`openssl rand -hex 32`).<br>2. Atualizar o secret no GitHub e a variável na Vercel.<br>3. Publicar a API de novo para a variável valer. |
+| **`CPF_HMAC_KEY`** | Variável do projeto na Vercel (e `.env` local, com outro valor) | ⚠️ **Atenção:** trocar a chave HMAC invalida a busca pelos hashes de CPF já gravados no Firestore. Em caso de comprometimento, rotacionar a chave e reprocessar os cadastros de trabalhadores. |
+| **`SUPABASE_SERVICE_KEY`** | Variável do projeto na Vercel (nunca no navegador) | 1. No painel do Supabase (*Project Settings → API*), gerar nova chave `service_role`.<br>2. Atualizar a variável na Vercel e publicar a API de novo. |
+| **`FIREBASE_SERVICE_ACCOUNT_JSON`** | Variável do projeto na Vercel | Gerar nova chave da conta de serviço da API (papel mínimo), atualizar a variável, publicar de novo e excluir a chave antiga. |
+| **`VERCEL_TOKEN`** | GitHub Secrets | Revogar o token na Vercel, criar outro e atualizar o secret. |
+
+### Variáveis do projeto da API na Vercel
+
+Nomes lidos por `apps/api/src/habilita/config.py`. Os valores ficam só na Vercel.
+
+- **Comuns:** `APP_ENV` (obrigatoriamente `prod`; não marcar como sensível, porque o workflow precisa ler), `FIREBASE_PROJECT_ID`, `CORS_ORIGINS` (só os domínios HTTPS do Hosting), `STORAGE_URL`, `STORAGE_PUBLIC_URL` e `STORAGE_BUCKET`.
+- **Sensíveis:** `CPF_HMAC_KEY`, `JOB_TOKEN`, `SUPABASE_SERVICE_KEY` e `FIREBASE_SERVICE_ACCOUNT_JSON`.
+- **No bucket do Supabase de produção:** `file_size_limit` igual a 4.400.000 bytes.
 
 ---
 
@@ -123,3 +147,4 @@ Como o projeto opera sem cartão de crédito e sem conta de faturamento ([ADR 00
 |---|---|---|---|
 | 1.0 | 14/10/2026 | @osamuelleite | Versão inicial, conciliação PO + Tech Lead. Itens de operação previstos para o CP3 e o CP4. |
 | 1.1 | 15/11/2026 | @pedrolmelo | Substituição do aviso `todo` pelo runbook real do Checkpoint 3 (Plano Custo Zero): estado dos componentes, `/healthz` e `/readyz`, UptimeRobot, rollback do Firebase Hosting, execução manual do job diário (`workflow_dispatch`), rotação de segredos e registro das pendências da API pública. |
+| 1.2 | 30/11/2026 | @osamuelleite | Host da API passa a ser a Vercel Hobby (ADR 0013): estado, publicação, rollback e variáveis (`TL-06`). |

@@ -10,6 +10,8 @@
 
 > **Versão 3.0:** com a [ADR 0010](0010-plano-custo-zero.md), o armazenamento sai do Cloud Storage e vai para o **Supabase Storage** no plano gratuito, como define o documento do monitor "Plano Custo Zero — sem o voucher do GCP" (14/10/2026). As regras de upload, compressão, miniaturas e retenção continuam as da versão 2.0. Muda só **onde** o arquivo fica e **quem** apaga depois de 90 dias (o job diário, porque o Supabase não tem lifecycle por data de expurgo).
 
+> **Limite de upload:** a [ADR 0013](0013-host-da-api-vercel-hobby.md) reduz o limite desta ADR para **4.400.000 bytes**.
+
 ## 1. Contexto
 
 As terceirizadas enviam PDFs e fotos de documentos de SST, alguns com dado de saúde (ASO). O upload precisa ser seguro (tipo e tamanho validados, nenhum arquivo malicioso servido a outro usuário) e o download, restrito a quem pode ver. O Firestore tem limite de tamanho por documento e não é feito para guardar binários.

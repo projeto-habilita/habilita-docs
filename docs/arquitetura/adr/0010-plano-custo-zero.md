@@ -12,6 +12,8 @@
 
 > **Atenção:** Esta ADR **substitui parcialmente** (no que diz respeito a hospedagem, armazenamento, agendamento e custo) as seguintes decisões: [ADR 0001](0001-stack.md) (stack principal), [ADR 0003](0003-ci-cd.md) (CI/CD e deploy), [ADR 0006](0006-armazenamento-de-documentos.md) (armazenamento de documentos) e [ADR 0007](0007-recalculo-idempotente.md) (recálculo idempotente).
 
+> **Host da API:** o Render, previsto aqui, exigiu cartão e não foi ativado. A [ADR 0013](0013-host-da-api-vercel-hobby.md) define a **Vercel Hobby**.
+
 ## 1. Contexto
 
 No planejamento original do ciclo B2B (registrado nas ADRs 0001 e 0003), a infraestrutura em nuvem dependia do Google Cloud Platform (GCP) com os serviços Cloud Run, Cloud Storage, Cloud Scheduler, Secret Manager e Artifact Registry, sob um teto de gastos de US$ 50 monitorado por alertas de orçamento (50%, 80% e 100%).
