@@ -1,13 +1,13 @@
-# Relatório de Execução e Laudo de QA — CP4 (`8823272`)
+# Relatório de Execução e Laudo de QA — CP4 (`848cbe4`)
 
 | Campo | Valor |
 |---|---|
 | **Marco / Gate** | Checkpoint 4 — Qualidade, Segurança, Carga e Homologação E2E |
 | **Data da Execução** | 29/11/2026 (suítes/cobertura pós-rebase) · 26/11/2026 (carga `k6` e E2E API locais) |
 | **Repositório Alvo** | `projeto-habilita/Habilita` (`apps/api`) |
-| **Base Auditada** | `origin/main` @ `d9c8938` (inclui `#118`, `#130`–`#134`, `#136`, `#139`) |
-| **Branch / Commit QA** | `test/hab-cp4-suites-qa` (`8823272` / `8823272787069873dbca5e042d1a256917d47166`) |
-| **CI Oficial (`PR #117`)** | [Execução verde CI](https://github.com/projeto-habilita/Habilita/actions/runs/46335807858) |
+| **Base Auditada** | `origin/main` @ `11c0a19` (inclui `#118`, `#130`–`#134`, `#136`–`#139`) |
+| **Branch / Commit QA** | `test/hab-cp4-suites-qa` (`848cbe4` / `848cbe412acec87418511c6e7c00fdf0415d5030`) |
+| **CI Oficial (`PR #117`)** | [Execução verde CI](https://github.com/projeto-habilita/Habilita/actions/runs/46343375118) |
 | **Entregas Vinculadas** | `[QA-05]` (#83), `[QA-06]` (#34), `[QA-07]` (#35), `[QA-08]` (#84), `[QA-09]` (#85), `[QA-10]` (#36), `[QA-11]` (#86/#115), `[QA-13]` (#88), `[QA-14]` (#89), `[QA-15]` (#90), `[PO-15]` (#28) |
 | **Relatório Consolidado** | [Relatório v1 (CP4)](relatorios/relatorio-v1.md) |
 | **Matriz de Rastreabilidade** | [Matriz 100% Must (78 CAs)](matriz.md) |
@@ -16,11 +16,11 @@
 
 ## 1. Sumário Executivo e Parecer de QA
 
-A execução da suíte consolidada do Checkpoint 4 no commit `8823272` (sobre `origin/main` @ `d9c8938`) atingiu **100% de aprovação nos testes automatizados ativos** (**398 passed**, **51 xfailed estritos (`strict=True`)**, **0 failed**, **0 skipped**, além de 2 testes marcados `@pytest.mark.integration` deselecionados na rodada sem emulador live), com **92,66% de cobertura no domínio completo** (`1.161/1.253` stmts; **97,95%** no núcleo `cadastros/*` + `trabalhadores/*` + `armazenamento/porta.py`, meta `>= 80%`) e **93,83% de cobertura global** (`1.582/1.686` stmts, meta `>= 60%`).
+A execução da suíte consolidada do Checkpoint 4 no commit `848cbe4` (com `origin/main` @ `11c0a19`) atingiu **100% de aprovação nos testes automatizados ativos** (**426 passed**, **33 xfailed**, **0 failed**, **0 skipped**, além de 2 testes marcados `@pytest.mark.integration` deselecionados nesta rodada), com **91,80% de cobertura no domínio completo** (`1.321/1.439` stmts, incluindo `jobs` e `portaria`; **97,96%** no núcleo `cadastros/*` + `trabalhadores/*` + `armazenamento/porta.py`, meta `>= 80%`) e **93,06% de cobertura global** (`1.744/1.874` stmts, meta `>= 60%`).
 
 Em Docker Compose completo (API + Firebase Auth/Firestore Emulators + Supabase Storage local, sessão de 26/11 sobre a base `b8fef43`), a homologação E2E via API nos 4 perfis canônicos (`[QA-05]`) aprovou **38/38 verificações** sem falhas, e o teste de carga `k6` (`20 VUs × 60 s`) processou **2.509 requisições com 0,00% de erro**, aprovando o `p95` de escrita (**1.063,27 ms** `<= 1.500 ms`), mas identificando **violação do `p95` de leitura** (**1.507,45 ms** `> 800 ms`) devido a consultas `.stream()` sem `.limit()` sob container limitado a `0.5` CPU (`BUG-013` / `#122`).
 
-Para a triagem `[PO-15]` (#28), após o merge de `#118` e `#136` na `main` (`d9c8938`), restam **0 defeitos de severidade Crítica abertos** (`BUG-015` / `#135` já corrigido em `#136`), **1 defeito de severidade Alta aberto** (`BUG-010` / `#119` — divergência RBAC `analista_sst`), **4 Médios abertos** (`#116`, `#120`, `#121`, `#122`) e **1 Baixo aberto** (`#123`), além de **9 defeitos já resolvidos** (`BUG-001`..`BUG-008` e `BUG-015`). O escopo dependente de terceiros consiste na validação E2E das telas Web recentemente mescladas (`PRs #130`–`#134`), nas 5 operações restantes da API (`/contratos/{contratoId}/conformidade`, `/painel/contratos`, `/liberacoes/consultas` `#137`, `/acessos` `#137` e `/auditoria`) e na URL pública da API no **Render** (`#142` / `[QA-08]`).
+Para a triagem `[PO-15]` (#28), após os merges de `#118` e `#136`, restam **0 defeitos de severidade Crítica abertos** (`BUG-015` / `#135` já corrigido em `#136`), **1 defeito de severidade Alta aberto** (`BUG-010` / `#119` — divergência RBAC `analista_sst`), **4 Médios abertos** (`#116`, `#120`, `#121`, `#122`) e **1 Baixo aberto** (`#123`), além de **9 defeitos já resolvidos** (`BUG-001`..`BUG-008` e `BUG-015`). O escopo dependente de terceiros consiste na validação E2E das telas Web recentemente mescladas (`PRs #130`–`#134`), nas 3 operações restantes da API (`/contratos/{contratoId}/conformidade`, `/painel/contratos` e `/auditoria`; a portaria entrou com o `#137`) e na URL pública da API no **Render** (`#142` / `[QA-08]`).
 
 ---
 
@@ -28,16 +28,16 @@ Para a triagem `[PO-15]` (#28), após o merge de `#118` e `#136` na `main` (`d9c
 
 ### 2.1 Categoria 1 — Unidade, Integração, Limites de Upload e Cobertura (`[QA-11]`, `[QA-13]`, `[QA-14]`, `[QA-15]`)
 
-- **Comando executado:** `uv run --with pytest-cov pytest -m "not integration" --cov=habilita --cov-report=term-missing --cov-report=xml:/tmp/coverage-cp4-sync.xml --junitxml=/tmp/junit-cp4-sync.xml` (com `HABILITA_OPENAPI_PATH` apontando para o contrato `openapi.yaml`).
-- **Totais:** **449 testes executados** (`398 passed`, `51 xfailed` com `strict=True`, `0 failed`, `0 skipped`, `2 deselected`) em `7,993 s`.
-- **Verificações estáticas e segurança:** `uv run ruff check tests/` (`0` erros), `uv run ruff format --check tests/` (`23` arquivos conformes), `uv run lint-imports` (`1 kept, 0 broken`), `MYPYPATH=src uv run mypy` nos 9 arquivos tocados (`0` erros), `gitleaks` em todo o histórico (`0` achados) e CI [execução verde](https://github.com/projeto-habilita/Habilita/actions/runs/46335807858).
+- **Comando executado:** `uv run --with pytest-cov pytest -m "not integration" --cov=habilita --cov-report=term-missing --cov-report=xml:coverage-cp4.xml --junitxml=junit-cp4.xml` (Linux, com `HABILITA_OPENAPI_PATH` apontando para o `openapi.yaml` da `main`).
+- **Totais:** **459 testes executados** (`426 passed`, `33 xfailed`, `0 failed`, `0 skipped`, `2 deselected`) em `29,250 s`.
+- **Verificações estáticas e segurança:** `uv run lint-imports` (`1 kept, 0 broken`) na mesma execução; no [CI](https://github.com/projeto-habilita/Habilita/actions/runs/46343375118) do `848cbe4`, concluído com sucesso (inclui `api-qualidade`, `segredos`, `api-testes` e `ci-ok`).
 
-| Suíte | Total | Passed | Xfailed (`strict=True`) | Escopo |
+| Suíte | Total | Passed | Xfailed | Escopo |
 |---|---:|---:|---:|---|
 | `test_armazenamento_memoria.py` | 20 | 20 | 0 | Validação de caminhos, traversal e bucket em memória |
-| `test_autorizacao_rotas.py` | 217 | 178 | 39 | Matriz 100% rotas × papéis × multi-tenant + guardrails `HABILITA_BASE_URL` |
+| `test_autorizacao_rotas.py` | 217 | 192 | 25 | Matriz 100% rotas × papéis × multi-tenant + guardrails `HABILITA_BASE_URL` |
 | `test_cobertura_dominio_qa11.py` | 10 | 10 | 0 | Ramos descobertos de domínio, repositórios e storage (`[QA-11]`) |
-| `test_contrato_openapi.py` | 37 | 30 | 7 | Conformidade OpenAPI e RFC 9457 (`[QA-09]`) |
+| `test_contrato_openapi.py` | 37 | 32 | 5 | Conformidade OpenAPI e RFC 9457 (`[QA-09]`) |
 | `test_cors.py` | 6 | 6 | 0 | Política CORS e preflight |
 | `test_do14_exportar_firestore.py` | 5 | 5 | 0 | Exportação manual somente leitura do Firestore (`#138` `[DO-14]`) |
 | `test_falhas_e_timeouts.py` | 32 | 32 | 0 | Falhas Firestore/Supabase, timeouts e regressões `#112`/`#114` ativas e passando |
@@ -46,12 +46,13 @@ Para a triagem `[PO-15]` (#28), após o merge de `#118` e `#136` na `main` (`d9c
 | `test_j1_contratos_cadastros.py` | 11 | 11 | 0 | Jornada J1 (terceirizadas, tipos, contratos, matriz) |
 | `test_j1_j3_criterios_complementares.py` | 21 | 20 | 1 | Critérios complementares J1–J3 e reuso `H11` (só `H01.CA6` `/auditoria` em `xfail`) |
 | `test_j2_j3_trabalhadores_documentos.py` | 17 | 17 | 0 | Jornadas J2 e J3 (trabalhadores, upload, fila, revisão) |
-| `test_j4_j5_especificacao_qa14_qa15.py` | 4 | 2 | 2 | `[QA-14]` job diário passando após `#118`; `[QA-15]` portaria em `xfail` |
+| `test_j4_j5_especificacao_qa14_qa15.py` | 4 | 4 | 0 | `[QA-14]` job diário (`#118`) e `[QA-15]` sigilo da portaria (`#137`) passando |
 | `test_job_diario_e_logs_json.py` | 12 | 12 | 0 | Job diário, logs JSON e correções `#112`–`#114` (`#118`) |
+| `test_portaria_j5.py` | 10 | 10 | 0 | Consulta de liberação e registro de acesso (J5, `#137`) |
 | `test_pr32_revisao_criterios.py` | 18 | 18 | 0 | Critérios de revisão J1–J3 e `H07.CA4` |
 | `test_saude_sessao_e_erros.py` | 6 | 6 | 0 | `/healthz`, `/readyz`, `/me`, paginação e `Problem Details` |
 | `test_upload_limites_qa13.py` | 21 | 21 | 0 | BVA upload: 4,9 MB / 4.999.999 / 5.000.000 (`201`), `5.000.001` / 5,1 MB (`413`), 0 B (`400`), magic bytes (`415`) |
-| **Total** | **449** | **398** | **51** | **0 falhas, 0 skips** |
+| **Total** | **459** | **426** | **33** | **0 falhas, 0 skips** |
 
 #### Cobertura de Código (`coverage-cp4.xml`)
 
@@ -62,7 +63,7 @@ Para a triagem `[PO-15]` (#28), após o merge de `#118` e `#136` na `main` (`d9c
 | `src/habilita/armazenamento/__init__.py` | 3 | 0 | 100% |
 | `src/habilita/armazenamento/porta.py` | 50 | 0 | 100% |
 | `src/habilita/armazenamento/supabase.py` | 93 | 0 | 100% |
-| `src/habilita/cadastros/repositorio.py` | 248 | 1 | 99,60% |
+| `src/habilita/cadastros/repositorio.py` | 250 | 1 | 99,60% |
 | `src/habilita/cadastros/rotas.py` | 51 | 0 | 100% |
 | `src/habilita/cadastros/schemas.py` | 76 | 0 | 100% |
 | `src/habilita/comum/auth.py` | 51 | 0 | 100% |
@@ -71,24 +72,26 @@ Para a triagem `[PO-15]` (#28), após o merge de `#118` e `#136` na `main` (`d9c
 | `src/habilita/config.py` | 61 | 0 | 100% |
 | `src/habilita/jobs/__init__.py` | 0 | 0 | 100% |
 | `src/habilita/jobs/rotas.py` | 227 | 71 | 68,72% |
-| `src/habilita/main.py` | 47 | 0 | 100% |
+| `src/habilita/main.py` | 49 | 0 | 100% |
+| `src/habilita/portaria/__init__.py` | 0 | 0 | 100% |
+| `src/habilita/portaria/rotas.py` | 184 | 26 | 85,87% |
 | `src/habilita/saude/__init__.py` | 0 | 0 | 100% |
 | `src/habilita/saude/rotas.py` | 28 | 0 | 100% |
 | `src/habilita/sessao/rotas.py` | 15 | 0 | 100% |
 | `src/habilita/trabalhadores/repositorio.py` | 397 | 18 | 95,47% |
 | `src/habilita/trabalhadores/rotas.py` | 112 | 1 | 99,11% |
 | `src/habilita/trabalhadores/schemas.py` | 92 | 1 | 98,91% |
-| **Domínio Núcleo (`cadastros/*` + `trabalhadores/*` + `armazenamento/porta.py`)** | **1.026** | **21** | **97,95%** |
-| **Domínio Completo (com `jobs/rotas.py`)** | **1.253** | **92** | **92,66%** *(meta >= 80%)* |
-| **Global (`TOTAL`)** | **1.686** | **104** | **93,83%** *(meta >= 60%)* |
+| **Domínio Núcleo (`cadastros/*` + `trabalhadores/*` + `armazenamento/porta.py`)** | **1.028** | **21** | **97,96%** |
+| **Domínio Completo (com `jobs/rotas.py` e `portaria/rotas.py`)** | **1.439** | **118** | **91,80%** *(meta >= 80%)* |
+| **Global (`TOTAL`)** | **1.874** | **130** | **93,06%** *(meta >= 60%)* |
 
 ---
 
 ### 2.2 Categoria 2 — Contrato OpenAPI (`test_contrato_openapi.py`)
 
-- Validação das **29 operações (25 caminhos)** do `openapi.yaml` contra `/openapi.json` e chamadas HTTP reais com verificação de **RFC 9457** (`application/problem+json`: `type`, `title`, `status`, `detail`, `instance`): **30 passed, 7 xfailed (`strict=True`)**.
+- Validação das **29 operações (25 caminhos)** do `openapi.yaml` contra `/openapi.json` e chamadas HTTP reais com verificação de **RFC 9457** (`application/problem+json`: `type`, `title`, `status`, `detail`, `instance`): **32 passed, 5 xfailed (`strict=True`)**.
 - **Divergências ainda abertas:**
-  - `5` operações ainda ausentes em `d9c8938` (`GET /contratos/{contratoId}/conformidade`, `GET /painel/contratos`, `POST /liberacoes/consultas`, `POST /acessos`, `GET /auditoria` — estando `/liberacoes/consultas` e `/acessos` em revisão no `#137`).
+  - `3` operações ainda ausentes em `11c0a19` (`GET /contratos/{contratoId}/conformidade`, `GET /painel/contratos`, `GET /auditoria`). `POST /liberacoes/consultas` e `POST /acessos` entraram com o `#137`.
   - Schema `Pendencia` retorna `tipoNome` em vez de `tipoDocumentoNome` (`BUG-011` / `#120`).
   - `GET /documentos` aceita query param `statusRevisao` em vez de `status` (`BUG-012` / `#121`).
 
@@ -96,9 +99,10 @@ Para a triagem `[PO-15]` (#28), após o merge de `#118` e `#136` na `main` (`d9c
 
 ### 2.3 Categoria 3 — Matriz 100% Rotas × Autorização / Multi-tenant (`test_autorizacao_rotas.py` + `test_h19_isolamento_tenant.py`)
 
-- **217 casos parametrizados** em `test_autorizacao_rotas.py` cobrindo todas as **29 operações** nos 4 eixos obrigatórios (`sem token -> 401`, `token inválido/expirado -> 401`, `papel não autorizado -> 403`, `cross-tenant / cross-terceirizada -> 404` conforme ADR 0002) + verificação unitária dos guardrails remotos: **178 passed, 39 xfailed (`strict=True`)**.
+- **217 casos parametrizados** em `test_autorizacao_rotas.py` cobrindo todas as **29 operações** nos 4 eixos obrigatórios (`sem token -> 401`, `token inválido/expirado -> 401`, `papel não autorizado -> 403`, `cross-tenant / cross-terceirizada -> 404` conforme ADR 0002) + verificação unitária dos guardrails remotos: **192 passed, 25 xfailed (`strict=True`)**.
 - **Prontidão Render (`[QA-08]` #84):** suporte a `HABILITA_BASE_URL` via `httpx.Client` operando estritamente em modo somente leitura (operações mutáveis ignoradas com `pytest.skip` e ausência de `HABILITA_TOKEN_*` falha imediatamente com `pytest.fail` sem fallback simulado).
 - **Divergência detectada:** `POST /trabalhadores` e `POST /trabalhadores/{trabalhadorId}/documentos` aceitam `analista_sst` na API, contrariando `x-papeis: [admin_contratante, terceirizada]` no `openapi.yaml` (`BUG-010` / `#119`).
+- **Teste desatualizado:** `test_h19_ca1_t_iso_04_portaria_consulta_cpf_outro_tenant_retorna_nao_cadastrado` segue em `xfail` (`strict=False`) porque exige o campo `contratosAptos: []`, que não está na resposta definida no `openapi.yaml`; pela ADR 0008, a portaria não recebe dado de contrato. Executado com `--runxfail`, ele falha nessa asserção, depois de passar pelas verificações de `200`, `NAO_CADASTRADO` e ausência do trabalhador. O isolamento é coberto por `test_h04_ca3_porteiro_consulta_cpf_nao_cadastrado_ou_outro_tenant`.
 
 ---
 
@@ -139,7 +143,7 @@ Executada em Docker Compose completo via `apps/api/tests/carga/executar_homologa
   - **J1 (`admin_contratante`):** criação de terceirizada, tipo de documento, contrato e definição de exigências (`versaoMatriz=1`).
   - **J2 (`terceirizada`):** cadastro de trabalhador com CPF mascarado (`***.663.337-**`), alocação (`VERMELHO`, 2 pendências), uploads PDF fictícios no Supabase Storage local + download via signed URL (`200`, `sha256_match=True`).
   - **J3 (`analista_sst`):** listagem da fila (`total_pendentes=6`), bloqueio de motivo `< 10` chars (`400`), rejeição válida (`200`), conflito `409` ao aprovar documento rejeitado, aprovação de ASO/NR10 e recálculo de semáforo (`VERMELHO -> VERDE`).
-  - **RBAC e Isolamento:** `porteiro` bloqueado (`403`) em rotas de gestão; `terceirizada` bloqueada (`403`) em aprovação; cross-tenant (`tnt_beta -> tnt_alfa`) e cross-terceirizada (`ter_alfa_2 -> ter_alfa_1`) retornando `404` em todas as rotas; sonda J5 `POST /liberacoes/consultas` retornando `404` naquela rodada (aguardando merge de `#137`).
+  - **RBAC e Isolamento:** `porteiro` bloqueado (`403`) em rotas de gestão; `terceirizada` bloqueada (`403`) em aprovação; cross-tenant (`tnt_beta -> tnt_alfa`) e cross-terceirizada (`ter_alfa_2 -> ter_alfa_1`) retornando `404` em todas as rotas; sonda J5 `POST /liberacoes/consultas` retornando `404` naquela rodada, anterior ao merge do `#137`. A carga e a E2E **não cobrem a portaria**.
 
 ---
 
@@ -200,8 +204,9 @@ Severidades classificadas conforme [Estratégia de Testes §11](estrategia.md#11
 ## 5. Escopo Pendente Dependente de Terceiros
 
 1. **Validação E2E da Interface Web (`PRs #130`–`#134` mesclados em 29/11):** as telas foram integradas na `main`, restando executar a validação E2E Playwright/visual e Lighthouse `>= 90` para `H02.CA11`, `H09.CA3`, `H12.CA2` e `H07.CA1` (`#83`).
-2. **Rotas de Backend pendentes na `main` (5 de 29 operações OpenAPI):** `/contratos/{contratoId}/conformidade` (`H16.CA4`, `H23`), `/painel/contratos` (`H23`), `/liberacoes/consultas` (`H04`, em revisão no `#137`), `/acessos` (`H18`, em revisão no `#137`) e `/auditoria` (`H01.CA6`, `H20`).
-3. **Deploy Público da API (`[QA-08]` #84 / `#142`):** aguardando publicação da API no **Render** (ou host escolhido pela equipe conforme ADR 0010) para executar `HABILITA_BASE_URL=<url> uv run pytest tests/test_autorizacao_rotas.py` (em modo somente leitura `GET` com tokens reais) e smoke leve pós-deploy sob os tetos da [ADR 0012](../arquitetura/adr/0012-teto-teste-carga-producao.md).
+2. **Rotas de Backend pendentes na `main` (3 de 29 operações OpenAPI):** `/contratos/{contratoId}/conformidade` (`H16.CA4`, `H23`), `/painel/contratos` (`H23`) e `/auditoria` (`H01.CA6`, `H20`).
+3. **Lacunas de teste na J5:** `H04.CA1` sem cenário amarelo; `H18.CA2` sem caso de `ENTRADA` para `NAO_CADASTRADO`; `H04.CA5` (p95 com 1.000 trabalhadores) não medido; `H18.CA4` sem teste de concorrência. O teste `test_h04_ca4_t_rl_01_02_rate_limit_30_consultas_por_minuto_por_usuario` verifica o limite de consultas, não o `H04.CA4`.
+4. **Deploy Público da API (`[QA-08]` #84 / `#142`):** aguardando publicação da API no **Render** (ou host escolhido pela equipe conforme ADR 0010) para executar `HABILITA_BASE_URL=<url> uv run pytest tests/test_autorizacao_rotas.py` (em modo somente leitura `GET` com tokens reais) e smoke leve pós-deploy sob os tetos da [ADR 0012](../arquitetura/adr/0012-teto-teste-carga-producao.md).
 
 ---
 
@@ -220,3 +225,4 @@ Severidades classificadas conforme [Estratégia de Testes §11](estrategia.md#11
 | 1.0 | 26/11/2026 | @CauaRVeloso | Laudo inicial do Checkpoint 4 sobre `test/hab-cp4-suites-qa`, cobrindo as 5 categorias, homologação E2E `[QA-05]`, catálogo `BUG-001`..`BUG-014` (`[PO-15]`) e artefatos (`[QA-10]`). |
 | 1.1 | 29/11/2026 | @CauaRVeloso | Sincronização pós-rebase sobre `origin/main` (`d9c8938` / `8823272`), atualização de `BUG-006`–`BUG-008` como resolvidos após `#118`/`#136`, vínculo `#119`–`#123`, troca para **Render** (ADR 0010) e referência correta às telas Web (`#130`–`#134`). |
 | 1.2 | 29/11/2026 | @CauaRVeloso | Registro do `BUG-015` (Crítica — achado A1 da [homologação da PO](homologacao-po-cp4.md#3-achados) / issue `#135`, já resolvido no `#136`) no catálogo e contagens (`9` resolvidos, `6` abertos). |
+| 1.3 | 29/11/2026 | @osamuelleite | Atualização para o commit final do `#117` (`848cbe4`, com `main` @ `11c0a19`) após o merge da J5 (`#137`): JUnit, cobertura, contagens e status. |

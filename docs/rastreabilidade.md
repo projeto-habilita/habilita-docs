@@ -12,7 +12,7 @@ A matriz rastreia **100% das 19 histórias Must** do [Backlog](produto/requisito
 | **Jornada J2** (Trabalhadores, upload, alocação e reuso) | `H02` (11), `H10` (3), `H11` (3) | 17 | `H02.CA11` com telas mescladas (`#130`–`#134`); validação E2E pendente |
 | **Jornada J3** (Fila de pendentes, aprovação, rejeição e reenvio) | `H03` (4), `H12` (3), `H13` (3), `H14` (2) | 12 | `H12.CA2` com telas mescladas (`#130`–`#134`); validação E2E pendente |
 | **Jornada J4** (Alertas, job diário, semáforo e painel) | `H05` (4), `H15` (5), `H16` (4), `H23` (2) | 15 | Job diário e alertas entregues (`#118`); painel/conformidade pendentes |
-| **Jornada J5** (Consulta de liberação e acesso na portaria) | `H04` (6), `H18` (4) | 10 | Especificações e contrato cobertos; rotas J5 aguardam merge (`#137`) |
+| **Jornada J5** (Consulta de liberação e acesso na portaria) | `H04` (6), `H18` (4) | 10 | Rotas J5 entregues (`#137`); `H04.CA5` não medido; `H04.CA1` e `H18.CA2` parciais |
 | **Transversais** (Autenticação, isolamento multi-tenant e auditoria) | `H07` (4), `H19` (5), `H20` (3) | 12 | Rota `/auditoria` pendente; validação E2E tela inicial `porteiro` pendente |
 | **Total Must** | **19 histórias** | **78** | **100% dos critérios Must mapeados** |
 
@@ -21,7 +21,7 @@ A matriz rastreia **100% das 19 histórias Must** do [Backlog](produto/requisito
 ## Relatórios de execução
 
 - [Visão geral dos relatórios](testes/relatorios/index.md)
-- [Checkpoint 4 — Laudo de QA (`8823272`)](testes/relatorio-8823272.md) e [Relatório Consolidado v1](testes/relatorios/relatorio-v1.md)
+- [Checkpoint 4 — Laudo de QA (`848cbe4`)](testes/relatorio-848cbe4.md) e [Relatório Consolidado v1](testes/relatorios/relatorio-v1.md)
 - [Checklist do Checkpoint 1 — Isolamento Multi-tenant](testes/relatorios/cp1-checklist-qa.md)
 
 ## Histórico de versões
@@ -31,3 +31,4 @@ A matriz rastreia **100% das 19 histórias Must** do [Backlog](produto/requisito
 | 1.0 | 01/11/2026 | @Lelafeta | Página criada no caminho pedido pelo Caderno, apontando para a matriz. |
 | 1.1 | 26/11/2026 | @CauaRVeloso | Inclusão do resumo de cobertura 100% dos 78 critérios Must (19 histórias, J1–J5 e transversais) e links para os relatórios e laudo do CP4. |
 | 1.2 | 29/11/2026 | @CauaRVeloso | Atualização pós-rebase sobre `main` (`d9c8938` / `8823272`) com status de `#118`, `#136` e telas mescladas em `#130`–`#134`. |
+| 1.3 | 29/11/2026 | @osamuelleite | Atualização para o commit final do `#117` (`848cbe4`, com `main` @ `11c0a19`) após o merge da J5 (`#137`): JUnit, cobertura, contagens e status. |
