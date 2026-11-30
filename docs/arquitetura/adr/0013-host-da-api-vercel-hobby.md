@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Proposto** (aprovar em PR com o Tech Lead e mais um integrante) |
+| Status | **Aceito** em 30/11/2026, por decisão do Tech Lead, no merge do habilita-docs#67 |
 | Data | 30/11/2026 |
 | Decisores | Tech Lead (aprovou a Vercel Hobby e o limite de 4.400.000 bytes em 30/11/2026) |
 | Consultados | DevOps e Backend |
@@ -59,8 +59,8 @@ A Vercel limita o corpo de uma requisição a uma função a **4,5 MB** ([Vercel
 
 | Risco | Mitigação |
 |---|---|
-| Os termos restringem o Hobby a **uso pessoal ou não comercial** ([Terms of Service](https://vercel.com/legal/terms), seção 4) | A equipe entende que o MVP acadêmico, com dados fictícios, é uso não comercial; **confirmar com o tutor**. Uso comercial exige plano pago ou outro host, em nova ADR |
-| O deploy usa uma cópia sem `.git` para contornar o bloqueio por autor de commit do Hobby (descrito no PR do deploy): a equipe publica em um plano pensado para uso pessoal | **Confirmar com o tutor** junto com o item anterior; se não for aceito, escolher outro host em nova ADR |
+| Os termos restringem o Hobby a **uso pessoal ou não comercial** ([Terms of Service](https://vercel.com/legal/terms), seção 4) | O Tech Lead confirmou as definições do plano Hobby em 30/11/2026: MVP acadêmico, com dados fictícios. Uso comercial exige plano pago ou outro host, em nova ADR |
+| O deploy usa uma cópia sem `.git` para contornar o bloqueio por autor de commit do Hobby (descrito no PR do deploy): a equipe publica em um plano pensado para uso pessoal | Incluído na confirmação de 30/11/2026; se o provedor bloquear esse uso, escolher outro host em nova ADR |
 | Estourar a cota gratuita: em geral é preciso esperar 30 dias para voltar a usar o recurso ([plano Hobby](https://vercel.com/docs/plans/hobby)) | Sem teste de carga em produção além da ADR 0012; a demonstração local (`docker compose up`) é o plano B do Demo Day |
 | API publicada em modo local, com chaves de demonstração | Trava de `APP_ENV=prod` no deploy; testar `/readyz` depois de publicar |
 | Token da Vercel exposto no CI | Deploy automático restrito a push na `main` do próprio repositório; revogar e trocar o token em caso de suspeita |
@@ -75,10 +75,11 @@ A Vercel limita o corpo de uma requisição a uma função a **4,5 MB** ([Vercel
 - [ ] Job diário executa com sucesso contra a URL pública.
 - [ ] Região confirmada no painel.
 - [ ] Rollback ensaiado e descrito no runbook.
-- [ ] Tutor confirmou o uso do plano Hobby neste projeto.
+- [x] Plano Hobby e limite de 4,4 MB confirmados pelo Tech Lead (30/11/2026).
 
 ## Histórico de versões
 
 | Versão | Data | Autor | Alterações |
 |---|---|---|---|
 | 1.0 | 30/11/2026 | @osamuelleite | Versão inicial (`TL-12`): host da API na Vercel Hobby e limite de upload de 4.400.000 bytes. |
+| 1.1 | 30/11/2026 | @osamuelleite | Aceita pelo Tech Lead, com as definições do plano Hobby confirmadas. |

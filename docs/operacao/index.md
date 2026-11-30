@@ -18,7 +18,7 @@ Este runbook descreve apenas os procedimentos operacionais que **existem de fato
 | **Armazenamento de documentos** | **Ativo** (bucket criado em nuvem; emulador/serviço local no Compose) | Supabase Storage (plano Free, 1 GB, bucket privado sem políticas para `anon`/`authenticated`) |
 | **Job diário de recálculo** | **Parcial** (workflow `.github/workflows/job-diario.yml` criado; depende da rota no backend e de URL pública da API) | GitHub Actions (`cron: "0 6 * * *"` = 03:00 BRT e `workflow_dispatch`) |
 | **Monitoramento externo** | **Ativo** (conta Free 50 criada; monitor no Hosting após primeiro deploy da `main`) | UptimeRobot (intervalo de 5 minutos, alerta por e-mail) |
-| **API FastAPI em nuvem** | **Pendente de publicação** (workflow `deploy-api.yml` no [Habilita#142](https://github.com/projeto-habilita/Habilita/pull/142)) | **Vercel Hobby** ([ADR 0013](../arquitetura/adr/0013-host-da-api-vercel-hobby.md)). Endereço previsto: `https://makers-habilita-api.vercel.app` (variável `API_URL` já cadastrada no GitHub; a API ainda não respondia nele na última verificação). Até a publicação, a demonstração usa `docker compose up` ([ADR 0011, D5](../arquitetura/adr/0011-divergencias-caderno.md)) |
+| **API FastAPI em nuvem** | **Pendente de publicação**: o primeiro deploy, em 30/11/2026, parou na trava de `APP_ENV` ([execução](https://github.com/projeto-habilita/Habilita/actions/runs/46510907918)) | **Vercel Hobby** ([ADR 0013](../arquitetura/adr/0013-host-da-api-vercel-hobby.md)). Endereço previsto: `https://makers-habilita-api.vercel.app` (variável `API_URL`), que respondia 404 em 30/11/2026. Até a publicação, a demonstração usa `docker compose up` ([ADR 0011, D5](../arquitetura/adr/0011-divergencias-caderno.md)) |
 
 ---
 
@@ -82,6 +82,8 @@ O workflow `.github/workflows/deploy-web.yml` publica uma nova versão no canal 
 2. Ele para se faltar `VERCEL_TOKEN`, `VERCEL_ORG_ID` ou `VERCEL_PROJECT_ID`, ou se `APP_ENV` não for `prod`.
 3. Depois do deploy, conferir à mão (o smoke automático é a tarefa `DO-09`): `/healthz` e `/readyz` em 200, rota protegida sem token em 401 e CORS só para os domínios do Hosting.
 4. Os logs de execução do Hobby ficam disponíveis por 1 hora: investigue uma falha logo.
+
+**Falha `APP_ENV ... (encontrado: '[SENSITIVE]')`:** a variável foi marcada como *Sensitive* na Vercel, e o `vercel pull` não devolve o valor. No painel do projeto, apague `APP_ENV`, crie-a de novo com o valor `prod`, **sem** marcar *Sensitive*, no ambiente de produção, e rode o workflow outra vez. Não remova a trava do workflow.
 
 ---
 
