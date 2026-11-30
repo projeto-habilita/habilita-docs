@@ -31,6 +31,15 @@ Ações: [ ] … (@responsável, prazo)
 
 ## Registros
 
+### 20/11, 27/11 e pré-gate do CP4: sem reunião
+
+Registro feito em 30/11/2026, a partir da informação do Tech Lead.
+
+- **As reuniões de controle de 20/11 e 27/11 e o pré-gate do CP4 (`TL-15` e `TL-16`) não aconteceram.**
+- O acompanhamento foi feito por mensagem.
+- Não há ata, lista de presença nem respostas às 7 perguntas para essas datas.
+- O trabalho entregue no período está no histórico de PRs dos repositórios [Habilita](https://github.com/projeto-habilita/Habilita/pulls?q=is%3Apr+is%3Amerged+merged%3A2026-11-14..2026-11-27) e [habilita-docs](https://github.com/projeto-habilita/habilita-docs/pulls?q=is%3Apr+is%3Amerged+merged%3A2026-11-14..2026-11-27).
+
 ### Semana 4 · 27/10/2026
 
 !!! todo "Preencher na reunião de 27/10"
@@ -41,3 +50,4 @@ Ações: [ ] … (@responsável, prazo)
 | Versão | Data | Autor | Alterações |
 |---|---|---|---|
 | 1.0 | 26/10/2026 | @osamuelleite | Página criada com o modelo das 7 perguntas do Caderno (planilha TL-13). |
+| 1.1 | 30/11/2026 | @osamuelleite | Registro de que não houve reunião de controle em 20/11 e 27/11 nem pré-gate do CP4. |
