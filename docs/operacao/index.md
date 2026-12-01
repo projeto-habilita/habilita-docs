@@ -9,15 +9,15 @@
 
 ## 1. Estado operacional
 
-Este runbook descreve apenas os procedimentos operacionais que **existem de fato** e sinaliza o que permanece **pendente**. As linhas da API, do job diário e do rollback foram atualizadas em 01/12/2026; o monitoramento da API pública em `/readyz` segue pendente de cadastro no UptimeRobot (`Habilita#95`).
+Este runbook descreve apenas os procedimentos operacionais que **existem de fato**. Todas as linhas de produção (API, job diário, monitoramento `/readyz` e rollback) refletem o estado verificado em 01/12/2026.
 
 | Componente | Estado | Onde roda / URL |
 |---|---|---|
 | **Frontend (SPA React + Vite)** | **Ativo** (workflow `.github/workflows/deploy-web.yml` e `firebase.json`) | Firebase Hosting (plano Spark, projeto `habilita-eb7ca`): `https://habilita-eb7ca.web.app` e `https://habilita-eb7ca.firebaseapp.com`, além de canais de preview por PR (`expires: 7d`) |
 | **Banco de dados e Autenticação** | **Ativo** | Cloud Firestore (`us-central1`, regras `deny-all`) e Firebase Authentication no projeto `habilita-eb7ca` (plano Spark) |
 | **Armazenamento de documentos** | **Ativo** (bucket criado em nuvem; emulador/serviço local no Compose) | Supabase Storage (plano Free, 1 GB, bucket privado sem políticas para `anon`/`authenticated`) |
-| **Job diário de recálculo** | **Ativo** (`.github/workflows/job-diario.yml` validado manualmente na nuvem em 01/12/2026: [execução `46682414943`](https://github.com/projeto-habilita/Habilita/actions/runs/46682414943), `CONCLUIDO` em `108 ms`) | GitHub Actions (`cron: "0 6 * * *"` = 03:00 BRT e `workflow_dispatch`) chamando `POST https://makers-habilita-api.vercel.app/internal/jobs/recalculo-vencimentos` |
-| **Monitoramento externo** | **Parcial** (monitor ativo no Hosting; falta cadastrar o monitor `/readyz` da API em `Habilita#95`) | UptimeRobot (conta Free 50, intervalo de 5 minutos, alerta por e-mail) |
+| **Job diário de recálculo** | **Ativo** (`.github/workflows/job-diario.yml` validado na nuvem em 01/12/2026 com idempotência: [`46738088804`](https://github.com/projeto-habilita/Habilita/actions/runs/46738088804) → [`46738231621`](https://github.com/projeto-habilita/Habilita/actions/runs/46738231621) e teste de falha [`46745984809`](https://github.com/projeto-habilita/Habilita/actions/runs/46745984809)) | GitHub Actions (`cron: "0 6 * * *"` = 03:00 BRT e `workflow_dispatch`) chamando `POST https://makers-habilita-api.vercel.app/internal/jobs/recalculo-vencimentos` |
+| **Monitoramento externo** | **Ativo** (monitores no Firebase Hosting e em `GET https://makers-habilita-api.vercel.app/readyz` via Keyword `ok`, `Up`, alerta por e-mail testado em 01/12/2026) | UptimeRobot (conta Free 50, intervalo de 5 minutos, alerta por e-mail) |
 | **API FastAPI em nuvem** | **Ativo** (deploy em produção via `.github/workflows/deploy-api.yml` com job `smoke-pos-deploy` verde em [execução `46699618750`](https://github.com/projeto-habilita/Habilita/actions/runs/46699618750)) | **Vercel Hobby** ([ADR 0013](../arquitetura/adr/0013-host-da-api-vercel-hobby.md)): `https://makers-habilita-api.vercel.app` (variável `API_URL`) |
 
 ---
@@ -39,10 +39,10 @@ Este runbook descreve apenas os procedimentos operacionais que **existem de fato
 
 ## 3. Monitoramento externo (UptimeRobot)
 
-- **Configuração atual (CP3):**
-  - Conta no plano **Free 50** (sem cartão de crédito, até 50 monitores HTTP(s) com checagem a cada 5 minutos / 300 segundos e notificação por e-mail).
+- **Configuração atual:**
+  - Conta no plano **Free 50** (sem cartão de crédito, até 50 monitores com checagem a cada 5 minutos / 300 segundos e notificação por e-mail).
   - Monitor HTTP(S) ativo acompanhando a disponibilidade do frontend publicado no Firebase Hosting (`https://habilita-eb7ca.web.app`), respondendo **Up** com checagens a cada 5 minutos.
-  - Quando a API pública estiver no ar com `/readyz` consultando o Firestore, um monitor adicional apontará para `GET <API_URL>/readyz`.
+  - Monitor **Keyword** (`ok`) ativo em `GET https://makers-habilita-api.vercel.app/readyz` (**Up**, 5 min): utiliza o tipo Keyword no plano gratuito porque o monitor HTTP(S) padrão envia `HEAD` (que retorna `405` no FastAPI `@router.get`), enquanto o Keyword envia `GET`. Alerta por e-mail validado em `01/12/2026` (`17:58:34 GMT-3`).
 
 ![Monitor UptimeRobot ativo em habilita-eb7ca.web.app](../finops/evidencias/uptimerobot-monitor.png)
 *Evidência do monitor HTTP(S) ativo no UptimeRobot para `https://habilita-eb7ca.web.app/` (status Up, checagem a cada 5 min).*
