@@ -54,6 +54,8 @@ Para a triagem `[PO-15]` (#28), após os merges de `#118` e `#136`, restam **0 d
 | `test_upload_limites_qa13.py` | 21 | 21 | 0 | BVA upload: 4,9 MB / 4.999.999 / 5.000.000 (`201`), `5.000.001` / 5,1 MB (`413`), 0 B (`400`), magic bytes (`415`) |
 | **Total** | **459** | **426** | **33** | **0 falhas, 0 skips** |
 
+> **Nota (01/12/2026):** os valores de BVA de upload acima (4.999.999 / 5.000.000 / 5.000.001 bytes) refletem o limite vigente na execução deste laudo. Após este laudo, o teto passou para **4.400.000 bytes (4,4 MB)** por causa do limite de corpo da Vercel ([ADR 0011 — D6](../arquitetura/adr/0011-divergencias-caderno.md), [Habilita #145](https://github.com/projeto-habilita/Habilita/pull/145)). Os testes foram atualizados e o CI passou ([execução](https://github.com/projeto-habilita/Habilita/actions/runs/46453689356)). Casos vigentes em [Estratégia de testes](estrategia.md) (T-UPL-02, T-UPL-03, T-UPL-11).
+
 #### Cobertura de Código (`coverage-cp4.xml`)
 
 | Módulo | Statements | Miss | Cobertura |
@@ -226,3 +228,4 @@ Severidades classificadas conforme [Estratégia de Testes §11](estrategia.md#11
 | 1.1 | 29/11/2026 | @CauaRVeloso | Sincronização pós-rebase sobre `origin/main` (`d9c8938` / `8823272`), atualização de `BUG-006`–`BUG-008` como resolvidos após `#118`/`#136`, vínculo `#119`–`#123`, troca para **Render** (ADR 0010) e referência correta às telas Web (`#130`–`#134`). |
 | 1.2 | 29/11/2026 | @CauaRVeloso | Registro do `BUG-015` (Crítica — achado A1 da [homologação da PO](homologacao-po-cp4.md#3-achados) / issue `#135`, já resolvido no `#136`) no catálogo e contagens (`9` resolvidos, `6` abertos). |
 | 1.3 | 29/11/2026 | @osamuelleite | Atualização para o commit final do `#117` (`848cbe4`, com `main` @ `11c0a19`) após o merge da J5 (`#137`): JUnit, cobertura, contagens e status. |
+| 1.4 | 01/12/2026 | @Lelafeta | Nota sobre a mudança do limite de upload para 4,4 MB (ADR 0011 D6, Habilita #145), sem alterar os resultados registrados no laudo. |

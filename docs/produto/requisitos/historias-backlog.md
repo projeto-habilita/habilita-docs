@@ -43,13 +43,13 @@ Inclui cadastrar o trabalhador e enviar cada documento com a data de validade (R
 - **CA2** Dado um CPF inválido (incluindo sequências repetidas como `111.111.111-11`), quando salvo, então a API responde 400.
 - **CA3** Dado um CPF já cadastrado no mesmo tenant, quando salvo, então a API responde 409.
 - **CA4** O CPF completo não é persistido; é guardado apenas o hash HMAC e a versão mascarada (ver [ADR 0008](../../arquitetura/adr/0008-consulta-liberacao-cpf.md)).
-- **CA5** Dado um arquivo PDF ou JPG com até 5 MB (5.000.000 bytes), quando envio, então o documento é criado com status `PENDENTE` (201).
-- **CA6** Dado um arquivo com 5.000.001 bytes ou mais, quando envio, então a API responde 413.
+- **CA5** Dado um arquivo PDF ou JPG com até 4,4 MB (4.400.000 bytes), quando envio, então o documento é criado com status `PENDENTE` (201).
+- **CA6** Dado um arquivo com 4.400.001 bytes ou mais, quando envio, então a API responde 413.
 - **CA7** Dado um arquivo cujo conteúdo real (assinatura de bytes) não é PDF ou JPG, mesmo com extensão `.pdf`, quando envio, então a API responde 415.
 - **CA8** Dado uma `dataEmissao` no futuro, quando envio, então a API responde 400.
 - **CA9** O arquivo fica em bucket privado; nenhum usuário consegue baixá-lo sem passar pela API (ver H12.CA3).
 - **CA10** Dado um envio sem `validoAte`, ou com `validoAte` anterior à `dataEmissao`, quando envio, então a API responde 400 (RN-09).
-- **CA11** Dado um arquivo recusado por tamanho (413) ou por tipo (415), quando envio, então a tela mostra uma mensagem que diz o limite: "Envie um PDF ou JPG de até 5 MB".
+- **CA11** Dado um arquivo recusado por tamanho (413) ou por tipo (415), quando envio, então a tela mostra uma mensagem que diz o limite: "Envie um PDF ou JPG de até 4,4 MB".
 
 ### H03 · Rejeitar documento com motivo obrigatório — **Must** { #h03 }
 
@@ -261,3 +261,4 @@ Implementação após o Checkpoint 2.
 | 1.3 | 02/11/2026 | @Lelafeta | Movimentação da tabela do backlog para /docs/backlog, validação de H07 a H23 pela PO, remoção de H06 e ajuste de H10.CA1. |
 | 1.4 | 02/11/2026 | @Lelafeta | Critérios numéricos nas histórias das jornadas: H11.CA1 com 60 segundos e H12.CA3 sem fixar o código do armazenamento. |
 | 1.5 | 03/11/2026 | @Lelafeta | Ajuste de H04.CA1 para exibir apenas o nome do trabalhador na consulta da portaria, sem contratos nem foto. |
+| 1.6 | 01/12/2026 | @Lelafeta | Limite de upload da H02 (CA5, CA6 e CA11) alterado para 4,4 MB (4.400.000 bytes), por causa do limite de corpo da Vercel Hobby (ADR 0013; Habilita #145). |
