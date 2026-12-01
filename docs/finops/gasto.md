@@ -62,6 +62,48 @@ Em **15/11/2026**, para o Checkpoint 3, o gasto acumulado da plataforma Habilita
 ![Monitor ativo no UptimeRobot](evidencias/uptimerobot-monitor.png)
 *Figura 5: Monitor HTTP(S) ativo no UptimeRobot acompanhando https://habilita-eb7ca.web.app/ com status Up (CP3).*
 
+---
+
+## Checkpoint 4 (29/11–30/11/2026)
+
+Em **29/11/2026** (com evidências coletadas e atualizadas em **30/11/2026**), o gasto acumulado da plataforma Habilita permanece em estritamente **US$ 0,00**, sem nenhum cartão de crédito cadastrado em qualquer serviço e com a **reserva de US$ 10,00 intacta** (teto do Plano Custo Zero: US$ 0,00).
+
+| Data | Total acumulado | Cartão cadastrado? | Reserva de US$ 10 | 3 maiores consumos de cota | Contingência da ficha |
+|---|---|---|---|---|---|
+| **29/11/2026** | **US$ 0,00** | **Não** (nenhum serviço) | **Intacta (US$ 10,00 / 100%)** | 1. **Cloud Firestore:** 0% (0/50 mil leituras/dia; 0/20 mil escritas/dia)<br>2. **Supabase:** Storage `0,00 GB / 1 GB` (0%); Database `24,96 MB / 0,5 GB` (~4,9%)<br>3. **GitHub Actions:** uso dentro da cota gratuita (CI/CD em repositório público) | `UPLOADS_HABILITADOS=false` + demonstração com `seed` local |
+
+### Serviços e evidências no Checkpoint 4
+
+| Serviço / Controle | Evidência | Estado em 30/11/2026 | Gasto |
+|---|---|---|---|
+| **Firebase (Spark)** | [firebase-plano-cp4.png](evidencias/firebase-plano-cp4.png) | Plano Spark ("Sem custos financeiros"); Firestore 0%; Hosting `3,2 MB / 10 GB/mês` (downloads) e `4,3 MB / 10 GB` (armazenamento) | US$ 0,00 |
+| **Supabase (Free Plan)** | [supabase-plano-cp4.png](evidencias/supabase-plano-cp4.png) · [supabase-uso-cp4.png](evidencias/supabase-uso-cp4.png) | Free Plan sem método de pagamento; bucket privado `documentos` (`file_size_limit = 4.400.000` bytes); Storage `0,00 GB / 1 GB`; DB `24,96 MB / 0,5 GB` | US$ 0,00 |
+| **Vercel (Hobby — API)** | [vercel-plano-cp4.png](evidencias/vercel-plano-cp4.png) | **Hobby Plan Active**, *No payment methods added* (ADR 0013); projeto `habilita-api` criado e aguardando merge de `Habilita#155` para servir `/healthz` e `/readyz` | US$ 0,00 |
+| **UptimeRobot (Free 50)** | [uptimerobot-plano.png](evidencias/uptimerobot-plano.png) · [uptimerobot-monitor.png](evidencias/uptimerobot-monitor.png) | Plano Free 50 sem cartão; monitor do Hosting ativo (monitor `/readyz` da API entra após conclusão do `Habilita#155`) | US$ 0,00 |
+| **IAM mínimo (`DO-06`)** | [iam-github-hosting-deploy.png](evidencias/iam-github-hosting-deploy.png) | Conta `github-hosting-deploy` restrita aos papéis padrão do `firebase init hosting:github`: `Administrador do Firebase Hosting`, `Leitor de chaves de API` e `Administrador do Firebase Authentication` (necessário para a action `action-hosting-deploy` registrar automaticamente os domínios temporários de preview de PR nos domínios autorizados do Auth) | — |
+| **2ª pessoa nos serviços (`DO-15`)** | [firebase-membros.png](evidencias/firebase-membros.png) · [supabase-membros.png](evidencias/supabase-membros.png) | **Firebase:** 5 membros (2 Proprietários, 3 Editores).<br>**Supabase:** 3 membros (2 Owners, 1 Developer convidado).<br>**Vercel Hobby:** exceção aprovada pelo Tech Lead (`@osamuelleite`) em 29/11 usando e-mail compartilhado da organização (membro extra é pago no Hobby).<br>**UptimeRobot Free 50:** plano gratuito não possui assentos de equipe (*Login seats: 0*), operando com a conta da organização | — |
+
+![Firebase Spark e cotas no CP4](evidencias/firebase-plano-cp4.png)
+*Figura 6: Utilização e faturamento do Firebase Spark em novembro/2026 sem custos financeiros.*
+
+![Supabase Free Plan no CP4](evidencias/supabase-plano-cp4.png)
+*Figura 7: Billing da organização Habilita no Supabase no Free Plan.*
+
+![Uso do Supabase no CP4](evidencias/supabase-uso-cp4.png)
+*Figura 8: Uso de Storage (0,00 GB / 1 GB) e Database (24,96 MB / 0,5 GB) no Supabase (15 Nov – 15 Dec 2026).*
+
+![Vercel Hobby sem cartão no CP4](evidencias/vercel-plano-cp4.png)
+*Figura 9: Team Settings / Billing na Vercel mostrando Hobby Plan Active e nenhum método de pagamento cadastrado.*
+
+![IAM mínimo de github-hosting-deploy](evidencias/iam-github-hosting-deploy.png)
+*Figura 10: Console do IAM confirmando os papéis mínimos da conta de serviço `github-hosting-deploy` (`DO-06`).*
+
+![Membros no Firebase](evidencias/firebase-membros.png)
+*Figura 11: Usuários e permissões do projeto `habilita-eb7ca` no Firebase com múltiplos membros (`DO-15`).*
+
+![Membros no Supabase](evidencias/supabase-membros.png)
+*Figura 12: Equipe da organização Habilita no Supabase (`DO-15`).*
+
 ## Como outra pessoa confere
 
 Para reproduzir a verificação de custo zero de forma independente:
@@ -88,3 +130,4 @@ Caso ocorra qualquer cobrança ou desvio inesperado que resulte em gasto superio
 |---|---|---|---|
 | 1.0 | 31/10/2026 | @pedrolmelo | Versão inicial: registro de gasto US$ 0,00 no Checkpoint 2, declaração do DevOps e evidência do plano Spark. |
 | 1.1 | 15/11/2026 | @pedrolmelo | Seção do Checkpoint 3 com gasto US$ 0,00, evidências do Firebase Spark (`firebase-plano.png`), Supabase Free (`supabase-plano.png`) e UptimeRobot Free (`uptimerobot-plano.png`), e registro do débito técnico da API pública por exigência de cartão no Render/HF Spaces. |
+| 1.2 | 30/11/2026 | @pedrolmelo | Registro do Checkpoint 4 (linha de 29/11, gasto US$ 0,00, reserva de US$ 10 intacta, 3 maiores consumos de cota, contingência `UPLOADS_HABILITADOS=false` + seed), print da Vercel Hobby (`vercel-plano-cp4.png`), evidência de IAM mínimo (`DO-06`) e 2ª pessoa nos serviços (`DO-15`). |
