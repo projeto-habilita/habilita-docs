@@ -4,27 +4,28 @@ Roteiro: problema → hipótese de valor → jornada principal → critérios co
 
 Cena central: **um trabalhador que já está no contrato 1 entra no contrato 2 sem reenviar documento válido, fica verde e passa pela portaria.**
 
-> **Situação no Checkpoint 4 (29/11/2026):** as jornadas J1 a J3 estão entregues e homologadas na API (ver [Homologação da PO — CP4](../testes/homologacao-po-cp4.md)). No frontend, a fila de aprovação (J3) está pronta e a tela de trabalhadores (J2) mostra a lista com semáforo; a tela de contratos (J1) e o cadastro, a alocação e o upload (J2) ainda estão pendentes. A API continua rodando localmente com `docker compose`, porque os provedores gratuitos exigiram cartão ([ADR 0010](../arquitetura/adr/0010-plano-custo-zero.md), [ADR 0011, D5](../arquitetura/adr/0011-divergencias-caderno.md)).
+> **Situação atual (01/12/2026):** as jornadas J1 a J3 estão entregues e homologadas na API (ver [Homologação da PO — CP4](../testes/homologacao-po-cp4.md)). No frontend, login via Firebase Auth (`Habilita#161`), lista de trabalhadores com semáforo (J2) e fila de aprovação (J3) estão publicados em produção. Em 01/12/2026, a **API foi publicada na Vercel Hobby** (`https://makers-habilita-api.vercel.app`) conectada ao Cloud Firestore, Firebase Authentication e Supabase Storage de produção, com smoke automático pós-deploy (`Habilita#160`), rollback/retorno ensaiados e monitor `/readyz` ativo.
 
 | Evidência | Link |
 |---|---|
-| Produção (frontend) | [https://habilita-eb7ca.web.app](https://habilita-eb7ca.web.app) — Firebase Hosting, publicado pelo workflow `deploy-web.yml` |
-| API | Local, com `docker compose up` (publicação em nuvem pendente: ver [Operação](../operacao/index.md)) |
+| Produção (frontend) | [https://habilita-eb7ca.web.app](https://habilita-eb7ca.web.app) — Firebase Hosting, publicado pelo workflow [`deploy-web.yml`](https://github.com/projeto-habilita/Habilita/actions/runs/46699618947) |
+| Produção (API) | [https://makers-habilita-api.vercel.app](https://makers-habilita-api.vercel.app) — Vercel Hobby (`deploy-api.yml`), `/healthz` e `/readyz` em `200 OK` com Firestore real ([Operação](../operacao/index.md)) |
+| Smoke pós-deploy (`DO-09`) | Job `smoke-pos-deploy` (`Habilita#160`) verde em [`deploy-api.yml` (`46699618750`)](https://github.com/projeto-habilita/Habilita/actions/runs/46699618750) |
+| Monitoramento e backup | Monitor Keyword `/readyz` **Up** no UptimeRobot (`5 min`, alerta por e-mail validado em 01/12/2026); job diário validado em produção ([`46738088804`](https://github.com/projeto-habilita/Habilita/actions/runs/46738088804) → [`46738231621`](https://github.com/projeto-habilita/Habilita/actions/runs/46738231621)); export do Firestore concluído ([`Habilita#97`](https://github.com/projeto-habilita/Habilita/issues/97)) |
 | CI | [Workflow `CI` (`projeto-habilita/Habilita`)](https://github.com/projeto-habilita/Habilita/actions/workflows/ci.yml) e [Workflow `docs` (`projeto-habilita/habilita-docs`)](https://github.com/projeto-habilita/habilita-docs/actions/workflows/docs.yml) |
 | Testes e cobertura | [Estratégia de testes](../testes/estrategia.md), [Matriz de rastreabilidade](../testes/matriz.md) e [Homologação da PO — CP4](../testes/homologacao-po-cp4.md) |
 | Métrica de reuso medida | **2 de 3 exigências (67%)** atendidas sem reenvio; semáforo verde em **5 min 42 s** ([Homologação da PO — CP4, §2](../testes/homologacao-po-cp4.md#2-metrica-de-defensibilidade-reuso)) |
 | Lighthouse | *(pendente: Frontend)* |
 | Custos | [FinOps](../finops/index.md) e [Registro de gasto](../finops/gasto.md) — US$ 0,00 acumulado |
-| Rollback | [Runbook de Operação — Procedimento de Rollback](../operacao/index.md#4-procedimento-de-rollback) |
+| Rollback | [Runbook de Operação — Procedimento de Rollback](../operacao/index.md#4-procedimento-de-rollback) (Hosting e Vercel ensaiados) |
 
 ## Preparação (antes de cada ensaio e no dia)
 
-1. Subir o ambiente: `docker compose up -d --build`.
-2. Carregar o seed **com a data do dia**: `docker compose --profile seed run --rm seed --hoje <AAAA-MM-DD>` (no Demo Day, `--hoje 2026-12-05`). Sem isso, o seed usa 20/10/2026 e documentos que deveriam estar "a vencer" aparecem vencidos.
-3. Chamar `curl -sS -f http://127.0.0.1:8000/readyz` uma vez depois que a API subir para confirmar prontidão (também servia de contorno para o bug [Habilita#135](https://github.com/projeto-habilita/Habilita/issues/135), já corrigido em `Habilita#136`).
-4. Conferir `/healthz` e `/readyz` e abrir o frontend em [https://habilita-eb7ca.web.app](https://habilita-eb7ca.web.app).
-5. Separar um PDF acima de 4,4 MB (4.400.000 bytes) para a cena do upload recusado.
-6. Ter o vídeo de backup gravado. **Nenhum deploy no dia.**
+1. Acordar e conferir a API publicada e o Supabase verificando `200 OK` em `GET https://makers-habilita-api.vercel.app/healthz` e `GET https://makers-habilita-api.vercel.app/readyz`.
+2. Abrir o frontend publicado em [https://habilita-eb7ca.web.app](https://habilita-eb7ca.web.app) e confirmar `API no ar: ok` e o acesso com os logins de demonstração (`@demo.habilita.test`) com datas calculadas a partir de `05/12/2026`.
+3. Separar um PDF acima de 4,4 MB (4.400.000 bytes) para a cena do upload recusado.
+4. *(Contingência local, se necessário)* Subir `docker compose up -d --build`, rodar `docker compose --profile seed run --rm seed --hoje 2026-12-05` e conferir `curl -sS -f http://127.0.0.1:8000/readyz`.
+5. Ter o vídeo de backup gravado. **Nenhum deploy no dia.**
 
 ## Roteiro da apresentação (15 min)
 
@@ -118,3 +119,4 @@ No CP3 a demonstração rodou localmente, pela API, como combinado com o tutor (
 | 1.3 | 16/11/2026 | @Lelafeta | Feedback do Checkpoint 3: papéis alinhados à ADR 0002 (`admin_contratante` e `analista_sst`), Render retirado do passo 0 e passo de preview do frontend. |
 | 1.4 | 15/11/2026 | @pedrolmelo | Preenchimento dos links verificáveis no Checkpoint 3 (CI, testes, custos US$ 0,00 e runbook de rollback) e nota sobre a demonstração local (ADR 0011, D5) e o débito técnico da API pública. |
 | 1.5 | 29/11/2026 | @Lelafeta | Checkpoint 4: roteiro do Demo Day em 5 blocos (15 min), situação de cada cena em 29/11, preparação com seed datado e contorno da Habilita#135, link do preview, métrica de reuso medida (2/3, 5 min 42 s) e rascunho do pitch. Roteiro do CP3 mantido como histórico. |
+| 1.6 | 01/12/2026 | @pedrolmelo | Atualização para produção publicada: API na Vercel (`https://makers-habilita-api.vercel.app`), `/readyz` público conferido, smoke pós-deploy (`Habilita#160`), monitoramento UptimeRobot, job diário, export do Firestore (`Habilita#97`) e preparação da demo na nuvem. |
