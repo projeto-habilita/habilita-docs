@@ -53,18 +53,19 @@ Baseado na seção 11 do *Documento único de melhoria do produto* (tutor, 28/10
 
 ### Bloco 3 · Demo ao vivo (6 min)
 
-| Cena | O que mostrar | Situação em 29/11 |
+| Cena | O que mostrar | Ambiente aceito pelo tutor (HB-01, 01/12) |
 |---|---|---|
-| **3.1 J1** (1 min) | O gestor cria o contrato 2 e define a matriz (ASO, NR-35 e NR-10) | ✅ API · ❌ tela (FE-05) |
-| **3.2 J2 e reuso** (1 min 30 s) | A terceirizada aloca no contrato 2 um trabalhador que já está no contrato 1: só o NR-10 aparece pendente. Envia o NR-10. Tenta um PDF de 6 MB e recebe a recusa com mensagem clara | ✅ API (reuso 2/3, 413) · 🟡 tela (sem alocação e upload) |
-| **3.3 J3, a cena da métrica** (1 min) | O analista aprova; o trabalhador fica verde sem nenhum reenvio. Parar o cronômetro | ✅ API (verde em 5 min 42 s) · 🟡 tela (fila pronta, falta validar com a API) |
-| **3.4 J4** (1 min) | Rodar o job com um documento do seed que vence amanhã: semáforo amarelo e alerta | ⏳ depende do PR #118 |
-| **3.5 J5** (1 min) | O porteiro consulta dois CPFs no celular: um LIBERADO e um BLOQUEADO, sem nenhum dado de documento | ⏳ sem implementação em 29/11 |
-| **3.6 Isolamento** (30 s) | O gestor do tenant Beta tenta abrir dado do Alfa e recebe 404 | ✅ API |
+| **3.1 J1** (1 min) | O gestor cria o contrato 2 e define a matriz (ASO, NR-35 e NR-10) | API |
+| **3.2 J2 e reuso** (1 min 30 s) | A terceirizada aloca no contrato 2 um trabalhador que já está no contrato 1: só o NR-10 aparece pendente. Envia o NR-10. Tenta um PDF de 4.400.001 bytes e recebe a recusa com mensagem clara | Tela, se o Habilita#154 entrar e passar no ensaio; senão, ações pela API e semáforo na tela |
+| **3.3 J3, a cena da métrica** (1 min) | O analista aprova; o trabalhador fica verde sem nenhum reenvio. Parar o cronômetro | Tela, com reteste na versão da demo |
+| **3.4 J4** (1 min) | Rodar o job com um documento do seed que vence amanhã: semáforo amarelo e alerta | Nuvem, se o job executar com sucesso no ensaio; contingência: execução local |
+| **3.5 J5** (1 min) | O porteiro consulta dois CPFs sintéticos: um acesso liberado e um barrado, sem nenhum dado de documento | API |
+| **3.6 Isolamento** (30 s) | O gestor do tenant Beta tenta abrir dado do Alfa e recebe 404 | API |
 
 - **Fala da cena 3.3:** "Verde em `[Y minutos]`, sem nenhum reenvio de documento válido. Duas de três exigências atendidas por reuso."
 - **Semáforo:** sempre com cor, ícone e texto, nunca só cor.
-- **Se J4 ou J5 não entrarem até o congelamento:** a cena correspondente sai da demo ao vivo e vira "próximo passo" no Bloco 5, com o registro em [Backlog](../backlog/index.md). As cenas 3.1 a 3.3 e 3.6 continuam, pela tela se as telas estiverem prontas, ou pela API como no CP3.
+- **Ambiente da demo (aceite do tutor, [HB-01](https://github.com/projeto-habilita/habilita-docs/issues/76)):** prioridade para a URL pública com as contas de demonstração. Se até o fim do ensaio de 03/12 o fluxo com os perfis da demo não estiver homologado, a Demo Day de 05/12 roda local, mostrando a produção como evidência de deploy e informando em qual ambiente cada cena foi executada. A apresentação final tem aceite próprio.
+- **Prints e vídeo de backup** prontos antes da Demo Day.
 
 ### Bloco 4 · Engenharia, segurança e custo (2 min)
 
@@ -118,3 +119,4 @@ No CP3 a demonstração rodou localmente, pela API, como combinado com o tutor (
 | 1.3 | 16/11/2026 | @Lelafeta | Feedback do Checkpoint 3: papéis alinhados à ADR 0002 (`admin_contratante` e `analista_sst`), Render retirado do passo 0 e passo de preview do frontend. |
 | 1.4 | 15/11/2026 | @pedrolmelo | Preenchimento dos links verificáveis no Checkpoint 3 (CI, testes, custos US$ 0,00 e runbook de rollback) e nota sobre a demonstração local (ADR 0011, D5) e o débito técnico da API pública. |
 | 1.5 | 29/11/2026 | @Lelafeta | Checkpoint 4: roteiro do Demo Day em 5 blocos (15 min), situação de cada cena em 29/11, preparação com seed datado e contorno da Habilita#135, link do preview, métrica de reuso medida (2/3, 5 min 42 s) e rascunho do pitch. Roteiro do CP3 mantido como histórico. |
+| 1.6 | 01/12/2026 | @Lelafeta | Recorte das cenas e ambiente da demo aceitos pelo tutor (HB-01); cena do upload recusado com 4.400.001 bytes. |

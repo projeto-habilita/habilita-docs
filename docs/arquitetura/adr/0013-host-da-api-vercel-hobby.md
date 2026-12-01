@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Status | **Aceito** em 30/11/2026, por decisão do Tech Lead, no merge do habilita-docs#67 |
+| Status | **Aceito** em 30/11/2026 pelo Tech Lead (habilita-docs#67) e **aceito pelo tutor** em 01/12/2026 para o ciclo acadêmico, mantido o Plano Custo Zero ([HB-01](https://github.com/projeto-habilita/habilita-docs/issues/76)) |
 | Data | 30/11/2026 |
 | Decisores | Tech Lead (aprovou a Vercel Hobby e o limite de 4.400.000 bytes em 30/11/2026) |
 | Consultados | DevOps e Backend |
@@ -76,6 +76,7 @@ A Vercel limita o corpo de uma requisição a uma função a **4,5 MB** ([Vercel
 - [ ] Região confirmada no painel.
 - [ ] Rollback ensaiado e descrito no runbook.
 - [x] Plano Hobby e limite de 4,4 MB confirmados pelo Tech Lead (30/11/2026).
+- [x] Host Vercel Hobby e limite de 4.400.000 bytes aceitos pelo tutor (01/12/2026, HB-01), com a condição de anexar à homologação o upload no limite (201) e com um byte a mais (413), e de tela e API informarem o mesmo limite.
 
 ## Histórico de versões
 
@@ -83,3 +84,4 @@ A Vercel limita o corpo de uma requisição a uma função a **4,5 MB** ([Vercel
 |---|---|---|---|
 | 1.0 | 30/11/2026 | @osamuelleite | Versão inicial (`TL-12`): host da API na Vercel Hobby e limite de upload de 4.400.000 bytes. |
 | 1.1 | 30/11/2026 | @osamuelleite | Aceita pelo Tech Lead, com as definições do plano Hobby confirmadas. |
+| 1.2 | 01/12/2026 | @Lelafeta | Aceite do tutor (HB-01): host na Vercel Hobby e limite de 4.400.000 bytes para o ciclo acadêmico. |
