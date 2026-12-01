@@ -53,6 +53,7 @@ Para a triagem `[PO-15]` (#28), após os merges de `#118` e `#136`, restam **0 d
 | `test_saude_sessao_e_erros.py` | 6 | 6 | 0 | `/healthz`, `/readyz`, `/me`, paginação e `Problem Details` |
 | `test_upload_limites_qa13.py` | 21 | 21 | 0 | BVA upload: 4,9 MB / 4.999.999 / 5.000.000 (`201`), `5.000.001` / 5,1 MB (`413`), 0 B (`400`), magic bytes (`415`) |
 | **Total** | **459** | **426** | **33** | **0 falhas, 0 skips** |
+
 > **Nota (01/12/2026):** os valores de BVA de upload acima (4.999.999 / 5.000.000 / 5.000.001 bytes) refletem o limite vigente na execução deste laudo. Após este laudo, o teto passou para **4.400.000 bytes (4,4 MB)** por causa do limite de corpo da Vercel ([ADR 0011 — D6](../arquitetura/adr/0011-divergencias-caderno.md), [Habilita #145](https://github.com/projeto-habilita/Habilita/pull/145)). Os testes foram atualizados e o CI passou ([execução](https://github.com/projeto-habilita/Habilita/actions/runs/46453689356)). Casos vigentes em [Estratégia de testes](estrategia.md) (T-UPL-02, T-UPL-03, T-UPL-11).
 
 #### Cobertura de Código (`coverage-cp4.xml`)
