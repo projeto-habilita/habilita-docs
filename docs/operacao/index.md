@@ -68,6 +68,8 @@ O workflow `.github/workflows/deploy-web.yml` publica uma nova versão no canal 
 2. Abrir Pull Request para a `main`, aguardar o check obrigatório `ci-ok` e as 2 aprovações.
 3. Após o squash merge na `main`, a conclusão do workflow `CI` acionará automaticamente o job `live` do `deploy-web.yml`, republicando a versão revertida.
 
+**Ensaio realizado (30/11/2026):** reversão executada via histórico de versões no Console do Firebase Hosting (`habilita-eb7ca`) por `@pedrolmelo`, com troca instantânea (`< 5 s`) por tratar-se de conteúdo estático em CDN. *(O ensaio de rollback da API na Vercel permanece pendente em `4.2` até a conclusão da publicação em produção.)*
+
 ### 4.2 Rollback da API na Vercel (pendente de ensaio)
 
 - **Estado:** a API ainda não foi publicada e o rollback **não foi ensaiado** (tarefa `DO-12`).
@@ -141,6 +143,18 @@ Como o projeto opera sem cartão de crédito e sem conta de faturamento ([ADR 00
 - [FinOps — Plano de corte por esgotamento de cotas](../finops/index.md#plano-de-corte-por-esgotamento-de-cotas)
 - [Cotas dos planos gratuitos — Guia para o PO](../finops/cotas-gratuitas.md)
 
+---
+
+## 8. Exceção de teste de carga em produção (DO-08)
+
+- **Situação da exceção:** aprovada pelo Tech Lead (`@osamuelleite`) em **29/11/2026**, **sem confirmação do tutor** para o teto proposto na [ADR 0012](../arquitetura/adr/0012-teto-teste-carga-producao.md) (que permanece com status **Proposto**).
+- **Regra aplicada:** a ADR 0012 proíbe testes de carga em produção a partir de **28/11/2026** e em dias de gate, para preservar a cota diária do Cloud Firestore Spark (50.000 leituras/dia) antes do Demo Day.
+- **Evidência adotada (`k6` local):** execução local realizada pelo QA (`@CauaRVeloso`) em `127.0.0.1:8000` (Docker Compose com `cpus: 0.5`), registrada em [Laudo de Execução (`848cbe4`)](../testes/relatorio-848cbe4.md) e [k6-resumo-cp4.json](../testes/relatorios/k6-resumo-cp4.json) (mergeado em `projeto-habilita/habilita-docs#62`):
+  - **Volume:** `2.509` requisições (`20 VUs × 60 s`), `0,00%` de falhas HTTP.
+  - **Escrita (`p95`):** **`1.063,27 ms`** — aprovada (meta `≤ 1.500 ms`).
+  - **Leitura (`p95`):** **`1.507,45 ms`** — **não atingiu a meta** de `≤ 800 ms` (débito aberto em [Habilita#122](https://github.com/projeto-habilita/Habilita/issues/122) / `BUG-013`).
+- **Smoke pós-deploy (`DO-09`):** não executa carga nem `k6` em produção; trata-se exclusivamente de uma **verificação funcional leve** com poucas requisições no tenant de smoke (`tnt_smoke`).
+
 ## Histórico de versões
 
 | Versão | Data | Autor | Alterações |
@@ -148,3 +162,4 @@ Como o projeto opera sem cartão de crédito e sem conta de faturamento ([ADR 00
 | 1.0 | 14/10/2026 | @osamuelleite | Versão inicial, conciliação PO + Tech Lead. Itens de operação previstos para o CP3 e o CP4. |
 | 1.1 | 15/11/2026 | @pedrolmelo | Substituição do aviso `todo` pelo runbook real do Checkpoint 3 (Plano Custo Zero): estado dos componentes, `/healthz` e `/readyz`, UptimeRobot, rollback do Firebase Hosting, execução manual do job diário (`workflow_dispatch`), rotação de segredos e registro das pendências da API pública. |
 | 1.2 | 30/11/2026 | @osamuelleite | Host da API passa a ser a Vercel Hobby (ADR 0013): estado, publicação, rollback e variáveis (`TL-06`). |
+| 1.3 | 30/11/2026 | @pedrolmelo | Registro do ensaio de rollback do Firebase Hosting (30/11/2026, `< 5 s`) e da exceção do teste de carga em produção (`DO-08`, evidência k6 local de `#62` com leitura acima da meta em `Habilita#122`). |

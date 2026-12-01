@@ -21,9 +21,9 @@ Cena central: **um trabalhador que já está no contrato 1 entra no contrato 2 s
 
 1. Subir o ambiente: `docker compose up -d --build`.
 2. Carregar o seed **com a data do dia**: `docker compose --profile seed run --rm seed --hoje <AAAA-MM-DD>` (no Demo Day, `--hoje 2026-12-05`). Sem isso, o seed usa 20/10/2026 e documentos que deveriam estar "a vencer" aparecem vencidos.
-3. Chamar `GET /readyz` uma vez depois que a API subir. É o contorno do bug crítico [Habilita#135](https://github.com/projeto-habilita/Habilita/issues/135): sem ele, o login retorna 401 até alguém acessar o Firestore. O passo deixa de ser necessário quando a correção entrar.
+3. Chamar `curl -sS -f http://127.0.0.1:8000/readyz` uma vez depois que a API subir para confirmar prontidão (também servia de contorno para o bug [Habilita#135](https://github.com/projeto-habilita/Habilita/issues/135), já corrigido em `Habilita#136`).
 4. Conferir `/healthz` e `/readyz` e abrir o frontend em [https://habilita-eb7ca.web.app](https://habilita-eb7ca.web.app).
-5. Separar um PDF acima de 5 MB para a cena do upload recusado.
+5. Separar um PDF acima de 4,4 MB (4.400.000 bytes) para a cena do upload recusado.
 6. Ter o vídeo de backup gravado. **Nenhum deploy no dia.**
 
 ## Roteiro da apresentação (15 min)

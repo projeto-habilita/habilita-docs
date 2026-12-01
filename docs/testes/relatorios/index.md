@@ -19,7 +19,7 @@ Relatórios de validação, qualidade e conformidade do Habilita organizados por
 
 | Gate | JUnit | Cobertura | Carga (`k6`) | Homologação E2E (4 Perfis) | Lighthouse |
 |---|---|---|---|---|---|
-| **CP4 (`848cbe4`)** | [junit-cp4.xml](junit-cp4.xml) | [coverage-cp4.xml](coverage-cp4.xml) | [k6-resumo-cp4.json](k6-resumo-cp4.json) | [homologacao-e2e-cp4.json](homologacao-e2e-cp4.json) | *Pendente (telas Web `#130`–`#134`)* |
+| **CP4 (`848cbe4`)** | [junit-cp4.xml](junit-cp4.xml) | [coverage-cp4.xml](coverage-cp4.xml) | [k6-resumo-cp4.json](k6-resumo-cp4.json) *(exceção `DO-08`: ver [Operação §8](../../operacao/index.md#8-excecao-de-teste-de-carga-em-producao-do-08))* | [homologacao-e2e-cp4.json](homologacao-e2e-cp4.json) | *Pendente (telas Web `#130`–`#134`)* |
 
 ## Histórico de versões
 
