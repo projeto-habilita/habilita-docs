@@ -4,7 +4,7 @@
 |---|---|
 | Status | Rascunho (ferramentas dependem do ADR 0001) |
 | Responsável | QA (revisão: Tech Lead) |
-| Última atualização | 14/10/2026 |
+| Última atualização | 30/11/2026 |
 
 ## 1. Objetivo
 
@@ -83,8 +83,8 @@ Técnicas obrigatórias pelo Caderno. Cada tabela vira testes parametrizados.
 | Caso | Entrada | Esperado |
 |---|---|---|
 | T-UPL-01 | PDF válido pequeno (cerca de 1 KB) | 201 |
-| T-UPL-02 | PDF de 5.000.000 bytes | 201 |
-| T-UPL-03 | PDF de 5.000.001 bytes | 413 |
+| T-UPL-02 | PDF de 4.400.000 bytes | 201 |
+| T-UPL-03 | PDF de 4.400.001 bytes | 413 |
 | T-UPL-04 | Arquivo HTML renomeado para `.pdf` | 415 |
 | T-UPL-05 | PNG com `Content-Type: application/pdf` | 415 (vale a assinatura de bytes; PNG não é aceito) |
 | T-UPL-06 | Arquivo vazio (0 bytes) | 400 |
@@ -92,7 +92,7 @@ Técnicas obrigatórias pelo Caderno. Cada tabela vira testes parametrizados.
 | T-UPL-08 | `validoAte` ausente | 400 |
 | T-UPL-09 | `validoAte` anterior à `dataEmissao` | 400 |
 | T-UPL-10 | `validoAte` já vencida (ontem) | 201; documento entra `PENDENTE` e, se aprovado, fica `VENCIDO` |
-| T-UPL-11 | PDF de 4.999.999 bytes | 201 |
+| T-UPL-11 | PDF de 4.399.999 bytes | 201 |
 
 ### 4.4 Motivo de rejeição (RN-03)
 
@@ -152,7 +152,7 @@ Casos complementares às tabelas de CPF (`T-CPF-*`), upload (`T-UPL-*`) e rejei�
 | T-J1-11 | H08.CA1, H08.CA2 | Cadastrar terceirizada com CNPJ válido / dígito verificador inválido | 201 para válido; 400 / 422 para inválido |
 | T-J1-12 | H09.CA3 | Sugestão de `validoAte = dataEmissao + N meses` e aviso ao ultrapassar padrão | Comportamento validado na tela (Frontend) |
 | T-J2-01 | H02.CA1, H02.CA3, H02.CA4 | Cadastrar trabalhador com CPF válido, rejeitar CPF duplicado e persistir só HMAC + máscara | 201 (`cpfMascarado`), 409 em duplicidade, CPF completo ausente no banco |
-| T-J2-02 | H02.CA11 | Upload recusado por `413` ou `415` na interface | Tela exibe `"Envie um PDF ou JPG de até 5 MB"` (Frontend) |
+| T-J2-02 | H02.CA11 | Upload recusado por `413` ou `415` na interface | Tela exibe `"Envie um PDF ou JPG de até 4,4 MB"` (Frontend) |
 | T-J2-03 | H10.CA1 | Vincular trabalhador a contrato da mesma terceirizada | 201 e semáforo calculado em até 60 s |
 | T-J2-04 | H10.CA2 | Terceirizada tenta vincular trabalhador a contrato de outra terceirizada | 404 Problem Details |
 | T-J2-05 | H10.CA3 | Vincular o mesmo trabalhador duas vezes no mesmo contrato | 409 Problem Details |
@@ -266,3 +266,4 @@ A partir do CP2, manter a [Matriz de rastreabilidade](matriz.md) (colunas: Requi
 | 1.0 | 14/10/2026 | @osamuelleite | Versão inicial, conciliação PO + Tech Lead. Estratégia de testes com EP/BVA, testes de isolamento de tenant e matriz de autorização por papel. |
 | 1.1 | 05/11/2026 | @osamuelleite | Casos de upload com o limite de 5.000.000 bytes, só PDF/JPG (ADR 0006): T-UPL-02, T-UPL-03 e T-UPL-05 revistos; T-UPL-11 incluído. |
 | 1.2 | 17/11/2026 | @CauaRVeloso | Inclusão da seção 4.8 (T-J1-01 a T-J1-12, T-J2-01 a T-J2-07 e T-J3-01 a T-J3-10) para cobertura dos critérios das jornadas J1 a J3 e H11. |
+| 1.3 | 30/11/2026 | @CauaRVeloso | Ajuste dos casos de upload (`T-UPL-02`, `T-UPL-03`, `T-UPL-11` e `T-J2-02`) para o teto de 4,4 MB (4.400.000 bytes), alinhado à [ADR 0011 (D6)](../arquitetura/adr/0011-divergencias-caderno.md) e ao [Habilita #145](https://github.com/projeto-habilita/Habilita/pull/145). |
