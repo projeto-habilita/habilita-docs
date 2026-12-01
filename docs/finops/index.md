@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | Responsável | DevOps (aprovação: Tech Lead) |
-| Última atualização | 15/11/2026 |
+| Última atualização | 01/12/2026 |
 | Relacionados | [Registro de gasto (CP2 e CP3)](gasto.md), [Cotas dos planos gratuitos](cotas-gratuitas.md), [ADR 0010](../arquitetura/adr/0010-plano-custo-zero.md) |
 
 ## Acompanhamento por gate
@@ -36,7 +36,7 @@ As evidências fotográficas e o passo a passo de conferência independente est�
 |---|---|
 | **Firebase Spark** | Firestore com listas paginadas (máx. 50); sem *listeners* em tempo real sem justificativa; semáforo materializado para evitar leituras repetidas; testes automatizados pesados, k6 e seed volumoso rodam exclusivamente no emulador local. No plano Spark, quando a cota diária (50 mil leituras) é atingida, o serviço pausa até o dia seguinte, sem qualquer cobrança financeira. |
 | **Vercel Hobby (API — CP4)** | Definida na [ADR 0013](../arquitetura/adr/0013-host-da-api-vercel-hobby.md) (substitui o Render): 100 deploys/dia, 1 deploy por vez, corpo HTTP ≤ 4,5 MB (aplicação fixada em 4,4 MB = 4.400.000 bytes), timeout de 120 s e logs por 1 h, sem cartão cadastrado. |
-| **Supabase Storage** | Limite máximo de 5 MB (**5.000.000 bytes**, [ADR 0006](../arquitetura/adr/0006-armazenamento-de-documentos.md)) por arquivo configurado na aplicação; bucket privado com download por URL assinada de 300 s; expurgo de 90 dias feito pelo job diário; seed de testes controlado (máx. 3 documentos por trabalhador). |
+| **Supabase Storage** | Limite máximo de 4,4 MB (**4.400.000 bytes**, [ADR 0006](../arquitetura/adr/0006-armazenamento-de-documentos.md) e [ADR 0013](../arquitetura/adr/0013-host-da-api-vercel-hobby.md)) por arquivo configurado na aplicação e no bucket privado; download por URL assinada de 300 s; expurgo de 90 dias feito pelo job diário; seed de testes controlado (máx. 3 documentos por trabalhador). |
 | **GitHub Actions** | Pipelines otimizados com cache de dependências (`uv` e `npm`); deploy do Firebase Hosting acionado apenas em PRs do próprio repositório e após `CI` verde na `main`; job diário enxuto. |
 | **UptimeRobot** | 50 monitores gratuitos checando a disponibilidade a cada 5 min com alertas por e-mail, sem cartão cadastrado. |
 | **Logging** | Logs estruturados e sem payloads grandes; nível `info` em produção; sem dados pessoais. |
@@ -74,3 +74,4 @@ Preencher a partir da Semana 3 (e consolidar na tabela por gate acima):
 | 1.1 | 31/10/2026 | @pedrolmelo | Atualização para o Plano Custo Zero: limites de US$ 0 por gate, substituição de alertas por prova de plano gratuito, controles de cotas para Firebase Spark, Render, Supabase e Actions, e plano de corte baseado em cotas. |
 | 1.2 | 02/11/2026 | @pedrolmelo | Ajuste na menção ao limite de upload de documentos para 5 MiB (5.242.880 bytes). |
 | 1.3 | 15/11/2026 | @pedrolmelo | Registro do Checkpoint 3 (US$ 0,00), atualização do relatório semanal (S3–S5), alinhamento do limite de upload a 5 MB (5.000.000 bytes, ADR 0006 v3) e registro do débito técnico da API pública. |
+| 1.4 | 01/12/2026 | @pedrolmelo | Registro do Checkpoint 4 (US$ 0,00, reserva de US$ 10 intacta), substituição do Render pela Vercel Hobby (ADR 0013) e alinhamento do limite de upload para 4,4 MB (4.400.000 bytes) também no Supabase Storage. |
