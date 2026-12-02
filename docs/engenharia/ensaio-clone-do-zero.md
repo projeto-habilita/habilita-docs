@@ -33,7 +33,7 @@ Quem executa: uma pessoa que **não** escreveu a parte testada, em uma pasta nov
     - J2 (`terceirizada`): cadastra um trabalhador e envia um documento.
     - J3 (`analista_sst`): aprova um documento e rejeita outro com motivo.
 3. Recarregar a página: os dados continuam lá?
-4. Forçar erros: arquivo acima de 5 MB, arquivo PNG ou EXE, campo vazio, API desligada (`docker compose stop api`). A tela mostra **mensagem amigável** e os três estados (carregando, vazio, erro)?
+4. Forçar erros: arquivo acima de 4,4 MB (4.400.000 bytes), arquivo PNG ou EXE, campo vazio, API desligada (`docker compose stop api`). A tela mostra **mensagem amigável** e os três estados (carregando, vazio, erro)?
 5. Com o usuário da empresa A, abrir um registro da empresa B pelo ID. **O sistema recusa (404)?**
 6. Com `analista_sst`, tentar editar a matriz. **O sistema recusa (403)?**
 7. Abrir o último PR: o CI rodou os testes e o `ci-ok` ficou verde?
