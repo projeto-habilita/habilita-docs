@@ -21,7 +21,7 @@
 ## 2. Fronteiras de confiança
 
 1. **Navegador ↔ API**: tudo que vem do navegador é não confiável (corpo, query, cabeçalhos, arquivos).
-2. **API ↔ Firebase e Supabase**: credenciais de serviço com privilégio mínimo, só em variáveis protegidas do Render.
+2. **API ↔ Firebase e Supabase**: credenciais de serviço com privilégio mínimo, só em variáveis de ambiente da Vercel.
 3. **GitHub Actions (job agendado) ↔ rota interna**: só quem tem o `JOB_TOKEN`.
 4. **Tenant ↔ tenant**: fronteira lógica dentro do mesmo banco (ADR 0002).
 
@@ -47,7 +47,7 @@
 | Dado | Titular | Onde fica | Finalidade | Proteção | Quem acessa |
 |---|---|---|---|---|---|
 | Nome do trabalhador | Trabalhador | Firestore | Identificar na portaria e no painel | Isolamento por tenant | Admin do contratante e analista de SST, terceirizada (próprios), porteiro (na consulta) |
-| CPF | Trabalhador | Firestore, **somente** HMAC + máscara | Localizar o trabalhador e garantir unicidade | HMAC com chave em variável protegida do Render; nunca em log ou URL | Ninguém vê o CPF completo após o cadastro |
+| CPF | Trabalhador | Firestore, **somente** HMAC + máscara | Localizar o trabalhador e garantir unicidade | HMAC com chave em variável de ambiente da Vercel; nunca em log ou URL | Ninguém vê o CPF completo após o cadastro |
 | Arquivos de documentos (incl. ASO — dado de saúde) | Trabalhador | Supabase Storage privado | Comprovar aptidão | Bucket privado sem política para `anon`, URL assinada de 300 s, auditoria de cada link gerado, expurgo em 90 dias | Admin do contratante e analista de SST; terceirizada (próprios) |
 | Datas de emissão e validade | Trabalhador | Firestore | Calcular vencimento | Isolamento por tenant | Admin do contratante e analista de SST, terceirizada (próprios) |
 | E-mail dos usuários do sistema | Usuários | Firebase Auth | Login | Gerenciado pelo Firebase Auth | Administração (seed) |
@@ -78,7 +78,7 @@ flowchart TB
 | | CORS restrito | Allowlist explícita: domínio `.web.app`/`.firebaseapp.com` do projeto e `localhost:5173` em desenvolvimento; nunca `*`; `allow_credentials` desligado (a autenticação é por `Authorization: Bearer`) (ADR 0010, exceção 2) | Chamadas de outros sites |
 | **Borda da API (middlewares FastAPI)** | Autenticação | `firebase-admin` verifica o ID token (assinatura, expiração, emissor) em toda rota protegida | AM-02 |
 | | **Rate limit** | Ver seção 5.1 | AM-06, AM-12 |
-| | Limite de tamanho do corpo | JSON até 64 KiB; upload até 5 MB (5.000.000 bytes), verificado em *streaming* antes de ler tudo, e repetido no `file_size_limit` do bucket | AM-12 |
+| | Limite de tamanho do corpo | JSON até 64 KiB; upload até 4,4 MB (4.400.000 bytes), verificado em *streaming* antes de ler tudo, e repetido no `file_size_limit` do bucket | AM-12 |
 | | Rastreabilidade | `X-Request-Id` em toda resposta e em todo log | AM-08 |
 | | Respostas não armazenáveis | `Cache-Control: no-store` em respostas com dado pessoal | AM-03 |
 | | Timeouts | Timeout por requisição na API (proposta: 30 s) e em todas as chamadas a serviços externos (Supabase, Firebase) | AM-12 |
@@ -90,7 +90,7 @@ flowchart TB
 | | Auditoria append-only | ADR 0009 | AM-08 |
 | **Erros e logs** | Erros em Problem Details, sem *stack trace* | *Exception handlers* globais do FastAPI | AM-10 |
 | | Logs JSON sem dado pessoal | Logger estruturado com filtro que mascara CPF e tokens; corpo da rota de portaria nunca é registrado | AM-03, RNF11 |
-| **Segredos e configuração** | Nada no código | `pydantic-settings` lê variáveis de ambiente; na nuvem, variáveis protegidas do Render e secrets do GitHub (ADR 0010); segredos obrigatórios sem valor padrão no código (a API não sobe sem eles); local, `.env` fora do Git | AM-10 |
+| **Segredos e configuração** | Nada no código | `pydantic-settings` lê variáveis de ambiente; na nuvem, variáveis de ambiente da Vercel e secrets do GitHub (ADR 0010, ADR 0013); segredos obrigatórios sem valor padrão no código (a API não sobe sem eles); local, `.env` fora do Git | AM-10 |
 | **Dependências e CI** | Varreduras | Gitleaks, Ruff (regras `S`), pip-audit, npm audit, Trivy, Dependabot ([Qualidade](../engenharia/qualidade.md)) | AM-10, AM-11 |
 | **Infraestrutura** | Menor privilégio | Conta de serviço do Firebase Admin só com os papéis necessários, chave em variável protegida (exceção ao WIF, ADR 0010); rota do job só com `JOB_TOKEN` | AM-07 |
 | | Teto de escala | `max-instances` baixo (ADR 0003) | AM-12 |
@@ -117,11 +117,11 @@ flowchart TB
 Base: checklist de 24 pontos para sistemas feitos com IA, adaptado para Firebase/GCP (onde o original fala em RLS de Postgres, aqui valem as Security Rules e o isolamento na API).
 
 ### Segredos
-- [ ] Nenhuma chave no código; tudo via variáveis de ambiente (Render e secrets do GitHub). Allowlist do gitleaks restrita a regra e trecho, nunca a arquivo inteiro.
+- [ ] Nenhuma chave no código; tudo via variáveis de ambiente (Vercel e secrets do GitHub). Allowlist do gitleaks restrita a regra e trecho, nunca a arquivo inteiro.
 - [ ] `.env` no `.gitignore`; `.env.example` só com nomes e valores fictícios. **(CP1)**
 - [ ] Nenhum segredo no histórico do Git (Gitleaks no CI). **(CP4)**
 - [ ] Credencial de serviço só no backend; o frontend usa apenas a configuração pública do Firebase.
-- [ ] Chave da conta de serviço só em variável protegida do Render e secret do GitHub, com papel mínimo e procedimento de troca documentado (exceção ao WIF, ADR 0010). **(CP3)**
+- [ ] Chave da conta de serviço só em variável de ambiente da Vercel e secret do GitHub, com papel mínimo e procedimento de troca documentado (exceção ao WIF, ADR 0010, ADR 0013). **(CP3)**
 
 ### Dados e acesso
 - [ ] Security Rules **deny-all** no Firestore e no Storage, com teste no emulador. **(CP2)**
@@ -138,11 +138,11 @@ Base: checklist de 24 pontos para sistemas feitos com IA, adaptado para Firebase
 - [ ] Senhas gerenciadas pelo Firebase Auth (o Habilita nunca armazena senha).
 
 ### Infraestrutura e tráfego
-- [ ] HTTPS em tudo (Hosting, Render e Supabase já forçam).
+- [ ] HTTPS em tudo (Hosting, Vercel e Supabase já forçam).
 - [ ] Cabeçalhos de segurança no Hosting: `Content-Security-Policy`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `frame-ancestors 'none'` (ou `X-Frame-Options: DENY`), `Strict-Transport-Security`. **(CP3)**
 - [ ] Rate limit na consulta de portaria e nas rotas de escrita. **(CP2)**
 - [ ] Proteção de login contra força bruta (recursos do Firebase Auth). **(CP3)**
-- [ ] Upload restrito: 5 MB, PDF/JPG por assinatura de bytes. **(CP2)**
+- [ ] Upload restrito: 4,4 MB (4.400.000 bytes), PDF/JPG por assinatura de bytes. **(CP2 / ADR 0013)**
 - [ ] Portaria sem nenhum dado de documento na resposta (RN-15). **(CP2)**
 - [ ] Respostas enxutas: nunca devolver campos que a tela não usa (ex.: caminho interno do arquivo, `cpfHash`).
 - [ ] Erros ao cliente em Problem Details, sem stack trace; detalhe só no log interno, sem dados pessoais.

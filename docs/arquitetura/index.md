@@ -12,7 +12,7 @@
 | Força | Consequência na arquitetura |
 |---|---|
 | **Isolamento entre clientes** é o principal requisito de segurança | Tenant no caminho dos dados, tenant extraído do token, acesso a dados só pelo backend ([ADR 0002](adr/0002-tenant-autorizacao.md)) |
-| **Custo zero** (Plano Custo Zero, [ADR 0010](adr/0010-plano-custo-zero.md)) e uso intermitente | Só planos gratuitos sem cartão: Firebase Spark (Hosting, Auth, Firestore), Render, Supabase Storage e GitHub Actions |
+| **Custo zero** (Plano Custo Zero, [ADR 0010](adr/0010-plano-custo-zero.md) e [ADR 0013](adr/0013-host-da-api-vercel-hobby.md)) e uso intermitente | Só planos gratuitos sem cartão: Firebase Spark (Hosting, Auth, Firestore), Vercel Hobby, Supabase Storage e GitHub Actions |
 | **9 semanas e equipe pequena** | Monólito modular: uma API, um frontend, um banco. Nada de microsserviços ([ADR 0005](adr/0005-estilo-arquitetural.md)) |
 | **Rodar tudo localmente até a Semana 4** | Docker Compose com emuladores do Firebase (Auth, Firestore, Storage) |
 | **Resposta rápida na portaria** (p95 ≤ 800 ms) | Semáforo materializado; consulta por chave (hash do CPF) |
@@ -49,9 +49,9 @@ flowchart LR
     end
         fs[("Firestore (Spark, us-central1)<br/>tenants/{tenantId}/…<br/>Rules: deny-all")]
     end
-    subgraph Render
-        api["API Habilita<br/>(web service gratuito)<br/>camadas: aplicação, domínio, infra"]
-        sm["Variáveis protegidas<br/>chave HMAC, JOB_TOKEN, chaves de serviço"]
+    subgraph Vercel["Vercel Hobby"]
+        api["API Habilita<br/>(função serverless Python)<br/>camadas: aplicação, domínio, infra"]
+        sm["Variáveis de ambiente<br/>chave HMAC, JOB_TOKEN, chaves de serviço"]
     end
     subgraph Supabase
         gcs[("Supabase Storage<br/>bucket privado<br/>sem política p/ anon")]
@@ -133,7 +133,7 @@ sequenceDiagram
     participant A as API
     participant S as Supabase Storage
     participant F as Firestore
-    T->>A: POST /api/trabalhadores/{id}/documentos (multipart, PDF/JPG ≤ 5 MB, validoAte)
+    T->>A: POST /api/trabalhadores/{id}/documentos (multipart, PDF/JPG ≤ 4,4 MB, validoAte)
     A->>A: autoriza (RN-02), valida tamanho e assinatura de bytes
     A->>S: grava arquivo em caminho privado + SHA-256
     A->>F: cria documento PENDENTE + auditoria
@@ -196,13 +196,13 @@ Os requisitos são definidos em [Requisitos Não Funcionais](../produto/requisit
 |---|---|---|---|
 | **Local** | S1 a S4 (e sempre para desenvolvimento) | Docker Compose: web, API, emuladores Auth/Firestore e Supabase Storage local | Seed fictício reproduzível |
 | **Preview** | A partir da S5, por PR | Canal de preview do Hosting (só o frontend); o backend só roda os testes no PR | Seed fictício |
-| **Produção** | A partir da S5, após merge na `main` com `ci-ok` verde | Hosting + Render + Firestore + Supabase Storage | Seed fictício para a demo |
+| **Produção** | A partir da S5, após merge na `main` com `ci-ok` verde | Hosting + Vercel Hobby + Firestore + Supabase Storage | Seed fictício para a demo |
 
 ## 8. Riscos técnicos
 
 | Risco | Impacto | Mitigação |
 |---|---|---|
-| **Cold start** do Render gratuito (dorme após 15 min; cerca de 1 min para acordar) | Médio | Tela de carregamento clara; acordar a API 5 minutos antes da demo (ADR 0010); p95 medido no teste de carga local; imagem pequena e inicialização preguiçosa de SDKs |
+| **Cold start** da Vercel Hobby (função serverless) e limite de corpo de 4,5 MB | Médio | Tela de carregamento clara; aquecer `/healthz` e `/readyz` antes da demo ([ADR 0013](adr/0013-host-da-api-vercel-hobby.md)); limite de upload fixado em 4,4 MB (4.400.000 bytes); p95 medido no teste de carga local |
 | **Supabase local** pode divergir do Supabase em nuvem (URL assinada, limites do bucket) | Médio | Mesma versão da `storage-api` no Compose; teste de integração do adaptador; conferência no primeiro deploy (S5) |
 | Consultas *collection group* sem filtro de tenant expõem dados | Alto | Restritas ao job interno; revisão de código obrigatória; teste de isolamento |
 | Custo de leituras do Firestore no job diário | Baixo/Médio | Ler só documentos aprovados; lotes; volume de demo pequeno; alerta de orçamento |

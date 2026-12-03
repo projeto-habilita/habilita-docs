@@ -41,7 +41,7 @@ erDiagram
 | **Trabalhador** | Pessoa da terceirizada | `id`, `terceirizadaId`, `nome`, `cpfHash`, `cpfMascarado`, `ativo` |
 | **Alocação** | Trabalhador em um contrato | `contratoId`, `trabalhadorId`, `semaforo`, `pendencias[]`, `calculadoEm` |
 | **Contagem** | Resumo do contrato para o dashboard | `contratoId` (= ID do documento), `identificador`, `semaforo`, `totais` (`VERDE`, `AMARELO`, `VERMELHO`), `totalTrabalhadores`, `vencendoEm30Dias`, `atualizadoEm` |
-| **Documento** | Arquivo de SST de um trabalhador | `id`, `trabalhadorId`, `tipoDocumentoId`, `dataEmissao`, `validoAte`, `statusRevisao`, `situacaoValidade`, `motivoRejeicao`, `arquivo` (`caminho`, `caminhoMiniatura`, `contentType`, `tamanhoBytes` ≤ 5.000.000, `sha256`, `expurgoPrevistoEm`, `expurgadoEm`), `enviadoPor`, `revisadoPor`, `revisadoEm` |
+| **Documento** | Arquivo de SST de um trabalhador | `id`, `trabalhadorId`, `tipoDocumentoId`, `dataEmissao`, `validoAte`, `statusRevisao`, `situacaoValidade`, `motivoRejeicao`, `arquivo` (`caminho`, `caminhoMiniatura`, `contentType`, `tamanhoBytes` ≤ 4.400.000, `sha256`, `expurgoPrevistoEm`, `expurgadoEm`), `enviadoPor`, `revisadoPor`, `revisadoEm` |
 | **Alerta** | Aviso de vencimento | `id` determinístico, `documentoId`, `tipo` (`VENCE_EM_30_DIAS`, `VENCIDO`), `criadoEm`, `lidoEm` |
 | **ConsultaLiberacao** | Consulta feita pela portaria | `id`, `trabalhadorId` (ou nulo), `resultado`, `porteiroUid`, `criadaEm`, `usadaEm` |
 | **Acesso** | Entrada ou barramento registrado | `id`, `consultaId`, `decisao` (`ENTRADA`, `BARRADO`), `porteiroUid`, `registradoEm` |

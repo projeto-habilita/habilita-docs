@@ -865,7 +865,7 @@ components:
     tokenJob:
       type: http
       scheme: bearer
-      description: Segredo `JOB_TOKEN` (≥ 32 bytes aleatórios), guardado só nos secrets do GitHub e nas variáveis do Render (ADR 0007, ADR 0010).
+      description: Segredo `JOB_TOKEN` (≥ 32 bytes aleatórios), guardado só nos secrets do GitHub e nas variáveis de ambiente da Vercel (ADR 0007, ADR 0010, ADR 0013).
 
   parameters:
     Limite:

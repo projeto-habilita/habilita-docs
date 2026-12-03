@@ -21,7 +21,7 @@ Cena central: **um trabalhador que já está no contrato 1 entra no contrato 2 s
 
 1. Subir o ambiente: `docker compose up -d --build`.
 2. Carregar o seed **com a data do dia**: `docker compose --profile seed run --rm seed --hoje <AAAA-MM-DD>` (no Demo Day, `--hoje 2026-12-05`). Sem isso, o seed usa 20/10/2026 e documentos que deveriam estar "a vencer" aparecem vencidos.
-3. Chamar `curl -sS -f http://127.0.0.1:8000/readyz` uma vez depois que a API subir para confirmar prontidão (também servia de contorno para o bug [Habilita#135](https://github.com/projeto-habilita/Habilita/issues/135), já corrigido em `Habilita#136`).
+3. Chamar `curl -sS -f http://127.0.0.1:8000/readyz` uma vez depois que a API subir para confirmar prontidão.
 4. Conferir `/healthz` e `/readyz` e abrir o frontend em [https://habilita-eb7ca.web.app](https://habilita-eb7ca.web.app).
 5. Separar um PDF acima de 4,4 MB (4.400.000 bytes) para a cena do upload recusado.
 6. Ter o vídeo de backup gravado. **Nenhum deploy no dia.**
@@ -81,6 +81,19 @@ Baseado na seção 11 do *Documento único de melhoria do produto* (tutor, 28/10
 - **Modelo de negócio:** SaaS por trabalhador ativo por mês, em faixas; a prestadora não paga. Faixa de preço: `[pendente das entrevistas]`.
 - **Próximo passo (visão, não MVP):** a carteira da prestadora, com acesso concedido por consentimento a cada contratante.
 - **Pedido:** um piloto com 1 contratante e 2 prestadoras por 4 semanas.
+
+## Registro de ensaio cronometrado (P0)
+
+Preencher durante o ensaio geral (meta: ≤ 14 min totais, preservando 1 min de folga dentro dos 15 min da apresentação).
+
+| # | Bloco | Meta | Tempo real (ensaio) | Desvio | Ambiente / Observações |
+|---|---|---|---|---|---|
+| 1 | Abertura: a dor com número real | 2 min | *(a preencher)* | — | — |
+| 2 | Mercado e o espaço do Habilita | 2 min | *(a preencher)* | — | — |
+| 3 | Demo ao vivo: J1 a J5 e isolamento | 6 min | *(a preencher)* | — | *(produção / local; anotar tempo da cena 3.3)* |
+| 4 | Engenharia, segurança e custo | 2 min | *(a preencher)* | — | — |
+| 5 | Diferenciais, visão e fechamento | 2 min | *(a preencher)* | — | — |
+| **Total** | **Blocos 1 a 5** | **14 min** *(+1 min folga)* | *(a preencher)* | — | **Data do ensaio:** *(a preencher)* |
 
 ## Rascunho do pitch (CP4)
 
