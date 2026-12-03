@@ -4,44 +4,45 @@
 |---|---|
 | Status | Ativo (Checkpoint 4 — versão Plano Custo Zero) |
 | Responsável | @pedrolmelo (DevOps) e @osamuelleite (Tech Lead) |
-| Última atualização | 30/11/2026 |
+| Última atualização | 01/12/2026 |
 | Relacionados | [ADR 0003](../arquitetura/adr/0003-ci-cd.md), [ADR 0007](../arquitetura/adr/0007-recalculo-idempotente.md), [ADR 0010](../arquitetura/adr/0010-plano-custo-zero.md), [ADR 0013](../arquitetura/adr/0013-host-da-api-vercel-hobby.md), [FinOps](../finops/index.md), [Cotas gratuitas](../finops/cotas-gratuitas.md) |
 
 ## 1. Estado operacional
 
-Este runbook descreve apenas os procedimentos operacionais que **existem de fato** e sinaliza o que permanece **pendente**. As linhas da API foram revistas em 30/11/2026; as demais refletem o estado do Checkpoint 3 (15/11/2026).
+Este runbook descreve apenas os procedimentos operacionais que **existem de fato**. Todas as linhas de produção (API, job diário, monitoramento `/readyz` e rollback) refletem o estado verificado em 01/12/2026.
 
 | Componente | Estado | Onde roda / URL |
 |---|---|---|
 | **Frontend (SPA React + Vite)** | **Ativo** (workflow `.github/workflows/deploy-web.yml` e `firebase.json`) | Firebase Hosting (plano Spark, projeto `habilita-eb7ca`): `https://habilita-eb7ca.web.app` e `https://habilita-eb7ca.firebaseapp.com`, além de canais de preview por PR (`expires: 7d`) |
 | **Banco de dados e Autenticação** | **Ativo** | Cloud Firestore (`us-central1`, regras `deny-all`) e Firebase Authentication no projeto `habilita-eb7ca` (plano Spark) |
 | **Armazenamento de documentos** | **Ativo** (bucket criado em nuvem; emulador/serviço local no Compose) | Supabase Storage (plano Free, 1 GB, bucket privado sem políticas para `anon`/`authenticated`) |
-| **Job diário de recálculo** | **Parcial** (workflow `.github/workflows/job-diario.yml` criado; depende da rota no backend e de URL pública da API) | GitHub Actions (`cron: "0 6 * * *"` = 03:00 BRT e `workflow_dispatch`) |
-| **Monitoramento externo** | **Ativo** (conta Free 50 criada; monitor no Hosting após primeiro deploy da `main`) | UptimeRobot (intervalo de 5 minutos, alerta por e-mail) |
-| **API FastAPI em nuvem** | **Pendente de publicação**: o primeiro deploy, em 30/11/2026, parou na trava de `APP_ENV` ([execução](https://github.com/projeto-habilita/Habilita/actions/runs/46510907918)) | **Vercel Hobby** ([ADR 0013](../arquitetura/adr/0013-host-da-api-vercel-hobby.md)). Endereço previsto: `https://makers-habilita-api.vercel.app` (variável `API_URL`), que respondia 404 em 30/11/2026. Até a publicação, a demonstração usa `docker compose up` ([ADR 0011, D5](../arquitetura/adr/0011-divergencias-caderno.md)) |
+| **Job diário de recálculo** | **Ativo** (`.github/workflows/job-diario.yml` validado na nuvem em 01/12/2026 com idempotência: [`46738088804`](https://github.com/projeto-habilita/Habilita/actions/runs/46738088804) → [`46738231621`](https://github.com/projeto-habilita/Habilita/actions/runs/46738231621) e teste de falha [`46745984809`](https://github.com/projeto-habilita/Habilita/actions/runs/46745984809)) | GitHub Actions (`cron: "0 6 * * *"` = 03:00 BRT e `workflow_dispatch`) chamando `POST https://makers-habilita-api.vercel.app/internal/jobs/recalculo-vencimentos` |
+| **Monitoramento externo** | **Ativo** (monitores no Firebase Hosting e em `GET https://makers-habilita-api.vercel.app/readyz` via Keyword `ok`, `Up`, alerta por e-mail testado em 01/12/2026) | UptimeRobot (conta Free 50, intervalo de 5 minutos, alerta por e-mail) |
+| **API FastAPI em nuvem** | **Ativo** (deploy em produção via `.github/workflows/deploy-api.yml` com job `smoke-pos-deploy` verde em [execução `46699618750`](https://github.com/projeto-habilita/Habilita/actions/runs/46699618750)) | **Vercel Hobby** ([ADR 0013](../arquitetura/adr/0013-host-da-api-vercel-hobby.md)): `https://makers-habilita-api.vercel.app` (variável `API_URL`) |
 
 ---
 
 ## 2. Verificações de saúde (`/healthz` e `/readyz`)
 
 - **`GET /healthz` (verificação de vida — *liveness*):**
-  - **Estado:** implementado na `main` (`apps/api/src/habilita/saude/rotas.py`).
+  - **Estado:** ativo em produção (`apps/api/src/habilita/saude/rotas.py` e `https://makers-habilita-api.vercel.app/healthz`).
   - **Comportamento:** responde `200 OK` com `{"status": "ok"}` sem consultar Firestore ou Supabase Storage, e sem retornar dados pessoais.
-  - **Como verificar localmente:**
+  - **Como verificar localmente ou em produção:**
     ```bash
     curl -sS -f http://127.0.0.1:8000/healthz
+    curl -sS -f https://makers-habilita-api.vercel.app/healthz
     ```
 - **`GET /readyz` (verificação de prontidão — *readiness*):**
-  - **Estado:** implementado na `main`: faz uma consulta curta ao Firestore e responde `200` ou `503`. Fora do ambiente local, a falta do cliente do Firestore também responde `503`. **Pendente:** conferir na URL pública.
+  - **Estado:** ativo em produção (`https://makers-habilita-api.vercel.app/readyz`, validado no `smoke-pos-deploy` e nos ensaios de 01/12/2026 respondendo `200 OK` com `{"status": "ok"}`): faz uma consulta curta ao Firestore real e responde `200` ou `503`. Fora do ambiente local, a falta do cliente do Firestore também responde `503`.
 
 ---
 
 ## 3. Monitoramento externo (UptimeRobot)
 
-- **Configuração atual (CP3):**
-  - Conta no plano **Free 50** (sem cartão de crédito, até 50 monitores HTTP(s) com checagem a cada 5 minutos / 300 segundos e notificação por e-mail).
+- **Configuração atual:**
+  - Conta no plano **Free 50** (sem cartão de crédito, até 50 monitores com checagem a cada 5 minutos / 300 segundos e notificação por e-mail).
   - Monitor HTTP(S) ativo acompanhando a disponibilidade do frontend publicado no Firebase Hosting (`https://habilita-eb7ca.web.app`), respondendo **Up** com checagens a cada 5 minutos.
-  - Quando a API pública estiver no ar com `/readyz` consultando o Firestore, um monitor adicional apontará para `GET <API_URL>/readyz`.
+  - Monitor **Keyword** (`ok`) ativo em `GET https://makers-habilita-api.vercel.app/readyz` (**Up**, 5 min): utiliza o tipo Keyword no plano gratuito porque o monitor HTTP(S) padrão envia `HEAD` (que retorna `405` no FastAPI `@router.get`), enquanto o Keyword envia `GET`. Alerta por e-mail validado em `01/12/2026` (`17:58:34 GMT-3`).
 
 ![Monitor UptimeRobot ativo em habilita-eb7ca.web.app](../finops/evidencias/uptimerobot-monitor.png)
 *Evidência do monitor HTTP(S) ativo no UptimeRobot para `https://habilita-eb7ca.web.app/` (status Up, checagem a cada 5 min).*
@@ -68,21 +69,29 @@ O workflow `.github/workflows/deploy-web.yml` publica uma nova versão no canal 
 2. Abrir Pull Request para a `main`, aguardar o check obrigatório `ci-ok` e as 2 aprovações.
 3. Após o squash merge na `main`, a conclusão do workflow `CI` acionará automaticamente o job `live` do `deploy-web.yml`, republicando a versão revertida.
 
-**Ensaio realizado (30/11/2026):** reversão executada via histórico de versões no Console do Firebase Hosting (`habilita-eb7ca`) por `@pedrolmelo`, com troca instantânea (`< 5 s`) por tratar-se de conteúdo estático em CDN. *(O ensaio de rollback da API na Vercel permanece pendente em `4.2` até a conclusão da publicação em produção.)*
+**Ensaio realizado (30/11/2026):** reversão executada via histórico de versões no Console do Firebase Hosting (`habilita-eb7ca`) por `@pedrolmelo`, com troca instantânea (`< 5 s`) por tratar-se de conteúdo estático em CDN.
 
-### 4.2 Rollback da API na Vercel (pendente de ensaio)
+### 4.2 Rollback da API na Vercel (ensaiado em 01/12/2026)
 
-- **Estado:** a API ainda não foi publicada e o rollback **não foi ensaiado** (tarefa `DO-12`).
-- **Limite do plano:** no Hobby, o rollback volta **apenas ao deploy de produção imediatamente anterior** ([documentação da Vercel](https://vercel.com/docs/deployments/rollback-production-deployment)).
-- **Opção A, pelo painel:** abrir o projeto na Vercel, usar o *Instant Rollback* no deploy de produção e conferir `/healthz` e `/readyz`.
-- **Opção B, pelo Git:** `git revert` do commit com defeito, PR para a `main`, `ci-ok` e aprovações. Depois do merge, o CI verde aciona o deploy da API.
-- **Atenção:** depois de um rollback pelo painel, confira na documentação da Vercel se a promoção automática dos próximos deploys precisa ser reativada.
+- **Estado:** ativo e ensaiado em produção com **rollback e retorno** em `01/12/2026` (tarefa `DO-12`).
+- **Limite do plano:** no Hobby, o rollback imediato volta **apenas ao deploy de produção imediatamente anterior** ([documentação da Vercel](https://vercel.com/docs/deployments/rollback-production-deployment)).
+- **Opção A, pelo painel (instantâneo, sem novo build):** abrir o projeto na Vercel (`Deployments`), clicar no menu `...` do deploy de produção anterior (ou usar *Instant Rollback*), confirmar a promoção e validar `/healthz`, `/readyz`, `/me` (`401`) e CORS. Para retornar à versão mais nova, promover novamente o deploy recente via `...` → *Promote to Production*.
+- **Opção B, pelo Git:** `git revert` do commit com defeito, PR para a `main`, `ci-ok` e aprovações. Depois do merge, o CI verde aciona o `deploy-api.yml` (`vercel deploy --prebuilt --prod`).
+- **Comportamento após retorno:** na promoção explícita pelo painel e no workflow via CLI (`vercel deploy --prebuilt --prod`), o ambiente voltou ao normal sem exigir reativação manual de promoção automática.
+
+**Registro do ensaio em produção (`01/12/2026`, executado por `@pedrolmelo`):**
+
+| Etapa | Horário (BRT / UTC) | Deployment / Alteração | Duração | Verificação / Resultado |
+|---|---|---|---|---|
+| **Linha de base** | `14:33:06 BRT` (`17:33:06 UTC`) | `EL3kSsoZe` (`https://habilita-lpgscbnx4-habilita2.vercel.app`, SHA `8dea855`) | — | `GET /healthz` → `200`, `GET /readyz` → `200` |
+| **Rollback** | `14:38 BRT` (`17:38 UTC`) | `EL3kSsoZe` → `4eWqa72nn` (deploy anterior via painel Vercel) | `8 s` | `17:38:53 UTC`: `/healthz` → `200`, `/readyz` → `200`, `/me` sem token → `401`, CORS Hosting → `200` |
+| **Retorno** | `14:40 BRT` (`17:40 UTC`) | `4eWqa72nn` → `EL3kSsoZe` (promoção de volta via painel Vercel) | `1 s` | `17:40:18 UTC`: `/healthz` → `200`, `/readyz` → `200`, `/me` sem token → `401`, CORS Hosting → `200`, CORS `evil.example` → `400` |
 
 ### 4.3 Publicação da API
 
 1. O workflow `deploy-api.yml` roda depois do CI verde de um push na `main` do próprio repositório, ou por disparo manual (`workflow_dispatch`). Rode manualmente **só a partir da `main`**.
 2. Ele para se faltar `VERCEL_TOKEN`, `VERCEL_ORG_ID` ou `VERCEL_PROJECT_ID`, ou se `APP_ENV` não for `prod`.
-3. Depois do deploy, conferir à mão (o smoke automático é a tarefa `DO-09`): `/healthz` e `/readyz` em 200, rota protegida sem token em 401 e CORS só para os domínios do Hosting.
+3. O job `smoke-pos-deploy` (`DO-09`, `needs: deploy-prod`) valida automaticamente após cada publicação `/healthz` (`200`), `/readyz` (`200`), `/me` sem token (`401`) e CORS permitido/recusado, registrando o SHA publicado e o link do deployment no resumo da execução.
 4. Os logs de execução do Hobby ficam disponíveis por 1 hora: investigue uma falha logo.
 
 **Falha `APP_ENV ... (encontrado: '[SENSITIVE]')`:** a variável foi marcada como *Sensitive* na Vercel, e o `vercel pull` não devolve o valor. No painel do projeto, apague `APP_ENV`, crie-a de novo com o valor `prod`, **sem** marcar *Sensitive*, no ambiente de produção, e rode o workflow outra vez. Não remova a trava do workflow.
@@ -107,9 +116,8 @@ O workflow `.github/workflows/job-diario.yml` agenda a execução diária para `
 - **Se a variável `API_URL` não estiver configurada:**
   - Nas execuções agendadas (`schedule`), o workflow emite `::notice::API pública não configurada, job ignorado: débito do CP3` e encerra com código `0` (evitando falsos alertas de falha).
   - Nas execuções manuais (`workflow_dispatch`), o workflow falha cedo com `::error::` em português explicando que a variável `API_URL` precisa ser configurada.
-- **Com `API_URL` configurada** (situação atual): enquanto a API não for publicada, é esperado que a chamada falhe.
-- **Com a API publicada:**
-  - O workflow envia `POST <API_URL>/internal/jobs/recalculo-vencimentos` com cabeçalho `Authorization: Bearer <JOB_TOKEN>` (sem nunca imprimir o segredo no log) e `curl --fail --retry 3 --max-time 120`.
+- **Com `API_URL` configurada e API publicada** (situação atual: `https://makers-habilita-api.vercel.app`):
+  - O workflow envia `POST <API_URL>/internal/jobs/recalculo-vencimentos` com cabeçalho `Authorization: Bearer <JOB_TOKEN>` (sem nunca imprimir o segredo no log) e `curl --fail --retry 3 --max-time 120` (validado em `01/12/2026` na [execução `46682414943`](https://github.com/projeto-habilita/Habilita/actions/runs/46682414943)).
 
 ---
 
@@ -163,3 +171,4 @@ Como o projeto opera sem cartão de crédito e sem conta de faturamento ([ADR 00
 | 1.1 | 15/11/2026 | @pedrolmelo | Substituição do aviso `todo` pelo runbook real do Checkpoint 3 (Plano Custo Zero): estado dos componentes, `/healthz` e `/readyz`, UptimeRobot, rollback do Firebase Hosting, execução manual do job diário (`workflow_dispatch`), rotação de segredos e registro das pendências da API pública. |
 | 1.2 | 30/11/2026 | @osamuelleite | Host da API passa a ser a Vercel Hobby (ADR 0013): estado, publicação, rollback e variáveis (`TL-06`). |
 | 1.3 | 30/11/2026 | @pedrolmelo | Registro do ensaio de rollback do Firebase Hosting (30/11/2026, `< 5 s`) e da exceção do teste de carga em produção (`DO-08`, evidência k6 local de `#62` com leitura acima da meta em `Habilita#122`). |
+| 1.4 | 01/12/2026 | @pedrolmelo | Registro do ensaio de rollback e retorno da API na Vercel (`8 s` / `1 s`, `DO-12`), atualização do estado ativo da API (`smoke-pos-deploy` `46699618750`), `/readyz` e job diário (`46682414943`). |
