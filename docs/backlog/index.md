@@ -68,7 +68,7 @@ Itens fora do MVP, com o motivo. Detalhes em [Histórias de Usuário e Backlog](
 | Risco | Impacto | Mitigação |
 |---|---|---|
 | Telas de J1 a J3 incompletas no frontend (revisto em 29/11: J2 lista e J3 fila entregues; faltam J1 e cadastro/alocação/upload da J2) | Alto: sem demo pela interface no CP4 e no Demo Day; o reuso de documento só aparece no Swagger | Must na S7. Prazo: login e telas de J1 a J3 ligadas à API até 24/11/2026 (feedback do CP3). Ordem: fila de aprovação e semáforo antes do acabamento; se faltar tempo, a J2 com tela vem primeiro |
-| API sem hospedagem: o Render exigiu cartão, o que a regra de ouro nº 1 do Plano Custo Zero proíbe | Alto: sem URL pública da API, o CP4 e o Demo Day dependem da demo local | Escolher um host gratuito sem cartão, registrar em ADR e atualizar a ADR 0011 (I8) até 29/11/2026; demo local ensaiada como plano B |
+| API sem hospedagem: o Render exigiu cartão (**encerrado**, revisto em 07/12/2026) | Sem impacto atual: a API está publicada | API na Vercel Hobby ([ADR 0013](../arquitetura/adr/0013-host-da-api-vercel-hobby.md)) |
 | O backend não tem preview em PR no Plano Custo Zero | Médio: item do Caderno atendido só no frontend | Exceção ao Caderno registrada; o preview do frontend vem do workflow do PR #51 do código, ainda aberto |
 | Cota diária do Firestore (Spark) estourar em ensaios | Alto: API fora do ar até a cota zerar | Ensaios e testes de carga no emulador |
 | Supabase pausar após 7 dias sem uso do banco | Médio: upload e download falham | Workflow semanal com consulta real ao banco |

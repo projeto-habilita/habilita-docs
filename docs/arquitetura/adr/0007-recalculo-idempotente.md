@@ -10,6 +10,8 @@
 
 > **Versão 1.3:** com a [ADR 0010](0010-plano-custo-zero.md), o agendamento sai do Cloud Scheduler e vai para um **workflow agendado do GitHub Actions**, protegido por **token secreto**, como define o Plano Custo Zero do monitor. O cálculo, a idempotência e as escritas não mudam.
 
+> **Host da API:** onde esta ADR cita o Render, ver a [ADR 0013](0013-host-da-api-vercel-hobby.md) (Vercel Hobby).
+
 ## 1. Contexto
 
 Documentos mudam de situação (válido → a vencer → vencido) apenas com a passagem do tempo, sem nenhuma ação de usuário. Alguém precisa recalcular todo dia. Jobs agendados podem rodar duas vezes (reentrega do agendador, nova tentativa após falha, execução manual). Rodar duas vezes **não pode** duplicar alertas nem deixar dados inconsistentes. A ficha do projeto destaca o "recálculo idempotente" como desafio de engenharia.

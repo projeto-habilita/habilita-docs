@@ -9,7 +9,7 @@ Decisões de arquitetura numeradas e imutáveis após aceitas. Mudanças geram u
 | [0003](0003-ci-cd.md) | CI/CD e deploy (`us-central1`) | **Aceito** | CP1 |
 | [0004](0004-documentacao-mkdocs.md) | Documentação com MkDocs | **Aceito** | CP1 |
 | [0005](0005-estilo-arquitetural.md) | Monólito modular em camadas | Proposto | CP2 |
-| [0006](0006-armazenamento-de-documentos.md) | Armazenamento de documentos (5 MB PDF/JPG, compressão, miniaturas, expurgo em 90 dias) | Proposto | CP2 |
+| [0006](0006-armazenamento-de-documentos.md) | Armazenamento de documentos (5 MB PDF/JPG, compressão, miniaturas, expurgo em 90 dias; limite reduzido para 4,4 MB pela ADR 0013) | Proposto | CP2 |
 | [0007](0007-recalculo-idempotente.md) | Recálculo diário idempotente de vencimentos | Proposto | CP2 |
 | [0008](0008-consulta-liberacao-cpf.md) | Consulta de liberação por CPF com HMAC e POST | Proposto | CP2 |
 | [0009](0009-auditoria-append-only.md) | Trilha de auditoria append-only | Proposto | CP2 |
