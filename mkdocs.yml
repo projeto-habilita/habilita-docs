@@ -127,6 +127,7 @@ nav:
           - "CP4 — Laudo por SHA (848cbe4)": testes/relatorio-848cbe4.md
           - "CP4 — Relatório Consolidado v1": testes/relatorios/relatorio-v1.md
           - "CP4 — Homologação da PO": testes/homologacao-po-cp4.md
+          - "CP4 — Evidências de frontend": testes/relatorios/frontend-cp4.md
           - "Checkpoint 1 — QA e Isolamento": testes/relatorios/cp1-checklist-qa.md
   - Operação:
       - operacao/index.md
