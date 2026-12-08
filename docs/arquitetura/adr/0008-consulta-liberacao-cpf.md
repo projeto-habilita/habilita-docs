@@ -8,6 +8,8 @@
 | Consultados | PO |
 | Relacionados | H02, H04, H18, RN-10, AM-03, AM-06 |
 
+> **Host da API:** onde esta ADR cita o Render, ver a [ADR 0013](0013-host-da-api-vercel-hobby.md) (Vercel Hobby).
+
 ## 1. Contexto
 
 A portaria identifica o trabalhador pelo CPF. O CPF é dado pessoal, e o produto precisa (a) encontrar o trabalhador rapidamente (p95 ≤ 800 ms), (b) garantir unicidade por tenant, (c) minimizar a exposição do CPF (LGPD) e (d) registrar cada consulta.

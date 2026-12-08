@@ -10,6 +10,8 @@
 
 > **Atenção:** a linguagem, os frameworks e o Firebase (Auth, Firestore, Hosting) continuam como decididos aqui. **Hospedagem da API, armazenamento de arquivos, agendamento e segredos** seguem a [ADR 0010](0010-plano-custo-zero.md) (Plano Custo Zero do monitor): Render, Supabase Storage, GitHub Actions e variáveis protegidas.
 
+> **Host da API:** onde esta ADR cita o Render, ver a [ADR 0013](0013-host-da-api-vercel-hobby.md) (Vercel Hobby).
+
 ## 1. Contexto
 
 Cada escolha de tecnologia precisa caber em três limites do ciclo: **teto de US$ 50**, **prazo de 9 semanas** e **o que a equipe já sabe**. A base comum do ciclo é **GCP + Firebase**. O frontend é React. Até a Semana 4 tudo roda localmente (Docker Compose + emuladores); o Caderno exige stack justificada em ADR.

@@ -8,6 +8,8 @@
 | Consultados | PO |
 | Relacionados | [Visão Arquitetural](../index.md), ADR 0001, ADR 0003 |
 
+> **Host da API:** onde esta ADR cita o Render, ver a [ADR 0013](0013-host-da-api-vercel-hobby.md) (Vercel Hobby).
+
 ## 1. Contexto
 
 O MVP tem 5 jornadas, 9 semanas de prazo, equipe pequena e teto de US$ 50. O lab exige arquitetura em camadas (Apresentação, Aplicação, Domínio, Dados, Infra) e que o domínio atinja ≥ 80% de cobertura. O sistema precisa rodar localmente com um único `docker compose up`.
