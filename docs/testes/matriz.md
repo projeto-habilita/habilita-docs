@@ -13,6 +13,8 @@ Matriz ligando **100% dos critérios de aceite Must** do [Backlog](../produto/re
 
     > **Nota de nomenclatura no núcleo do backend:** os arquivos `test_j1_contratos_cadastros.py` e `test_j2_j3_trabalhadores_documentos.py` usam numeração sequencial por arquivo (`test_h01_ca1..11`, `test_h02_ca1..10`, `test_h03_ca1..7`). Esta matriz mapeia cada função ao ID oficial do backlog e integra os resultados executados no commit `848cbe4` (`test/hab-cp4-suites-qa`).
 
+As evidências complementares de interface e Lighthouse estão no [relatório de frontend do Checkpoint 4](relatorios/frontend-cp4.md).
+
 ## Jornada J1 — Contratos, matriz de exigências, terceirizadas e tipos de documento (12 CAs)
 
 | Requisito | Critério de aceite | Teste (arquivo / função) | Categoria | Resultado (`848cbe4`) | Relatório / PR / CI |
